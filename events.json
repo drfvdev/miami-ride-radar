@@ -1,43 +1,7 @@
 {
-  "updated_at": "2026-11-27T07:06:40-05:00",
+  "updated_at": "2026-11-29T07:06:32-05:00",
   "timezone": "America/New_York",
   "events": [
-    {
-      "id": "wild-n-out-2026",
-      "title": "Nick Cannon Presents: Wild 'N Out Live",
-      "date": "2026-11-28",
-      "start": "20:00",
-      "end": "",
-      "end_verified": false,
-      "category": "Concert",
-      "area": "Downtown",
-      "venue": "Kaseya Center",
-      "address": "601 Biscayne Blvd, Miami, FL 33132",
-      "priority": "Medium",
-      "window": "10:15–11:15 PM",
-      "window_start": "22:15",
-      "window_end": "23:15",
-      "window_type": "rough planning estimate",
-      "note": "Doors 6:30 PM, show 8 PM. Same day as Hurricanes vs Boston College in Miami Gardens. End time unconfirmed.",
-      "source": "https://www.miamiandbeaches.com/event/nick-cannon-presents-wild-n-out-live/42814"
-    },
-    {
-      "id": "hurricanes-bc-2026",
-      "title": "Miami Hurricanes vs Boston College",
-      "date": "2026-11-28",
-      "start": "",
-      "end": "",
-      "end_verified": false,
-      "category": "Sports",
-      "area": "Miami Gardens",
-      "venue": "Hard Rock Stadium",
-      "address": "347 Don Shula Dr, Miami Gardens, FL 33056",
-      "priority": "High",
-      "window": "Kickoff TBA",
-      "window_type": "unverified timing",
-      "note": "Kickoff not yet announced; same day as Wild 'N Out downtown.",
-      "source": "https://www.hardrockstadium.com/events/"
-    },
     {
       "id": "dolphins-jets-2026",
       "title": "Miami Dolphins vs New York Jets",
@@ -192,6 +156,25 @@
       "source": "https://www.hardrockstadium.com/events/"
     },
     {
+      "id": "heat-cavaliers-2026",
+      "title": "Miami HEAT vs Cleveland Cavaliers",
+      "date": "2026-12-10",
+      "start": "19:30",
+      "end": "",
+      "end_verified": false,
+      "category": "Sports",
+      "area": "Downtown",
+      "venue": "Kaseya Center",
+      "address": "601 Biscayne Blvd, Miami, FL 33132",
+      "priority": "High",
+      "window": "9:45–11:15 PM",
+      "window_start": "21:45",
+      "window_end": "23:15",
+      "window_type": "rough planning estimate",
+      "note": "Arena crowd; expect Biscayne Blvd congestion after the game.",
+      "source": "https://www.kaseyacenter.com/events"
+    },
+    {
       "id": "heat-knicks-2026",
       "title": "Miami HEAT vs New York Knicks",
       "date": "2026-12-12",
@@ -209,6 +192,25 @@
       "window_type": "rough planning estimate",
       "note": "Tip-off 8:30 PM. Expect heavy Biscayne Blvd traffic after the game.",
       "source": "https://www.kaseyacenter.com/events"
+    },
+    {
+      "id": "dolphins-bears-2026",
+      "title": "Miami Dolphins vs Chicago Bears",
+      "date": "2026-12-13",
+      "start": "13:00",
+      "end": "",
+      "end_verified": false,
+      "category": "Sports",
+      "area": "Miami Gardens",
+      "venue": "Hard Rock Stadium",
+      "address": "347 Don Shula Dr, Miami Gardens, FL 33056",
+      "priority": "High",
+      "window": "3:45–5:30 PM",
+      "window_start": "15:45",
+      "window_end": "17:30",
+      "window_type": "rough planning estimate",
+      "note": "Stadium crowd; heavy NFL gameday traffic on NW 199th St and the Turnpike.",
+      "source": "https://www.hardrockstadium.com/events/"
     }
   ]
 }
