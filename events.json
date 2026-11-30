@@ -1,26 +1,7 @@
 {
-  "updated_at": "2026-11-29T07:06:32-05:00",
+  "updated_at": "2026-11-30T08:10:22-05:00",
   "timezone": "America/New_York",
   "events": [
-    {
-      "id": "dolphins-jets-2026",
-      "title": "Miami Dolphins vs New York Jets",
-      "date": "2026-11-29",
-      "start": "13:00",
-      "end": "",
-      "end_verified": false,
-      "category": "Sports",
-      "area": "Miami Gardens",
-      "venue": "Hard Rock Stadium",
-      "address": "347 Don Shula Dr, Miami Gardens, FL 33056",
-      "priority": "High",
-      "window": "4:00–5:15 PM",
-      "window_start": "16:00",
-      "window_end": "17:15",
-      "window_type": "rough planning estimate",
-      "note": "NFL crowd; heavy traffic controls around the stadium.",
-      "source": "https://www.hardrockstadium.com/events/"
-    },
     {
       "id": "heat-hawks-2026",
       "title": "Miami HEAT vs Atlanta Hawks",
