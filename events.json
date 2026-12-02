@@ -1,26 +1,7 @@
 {
-  "updated_at": "2026-12-01T08:07:32-05:00",
+  "updated_at": "2026-12-02T08:07:00-05:00",
   "timezone": "America/New_York",
   "events": [
-    {
-      "id": "heat-hawks-2026",
-      "title": "Miami HEAT vs Atlanta Hawks",
-      "date": "2026-12-01",
-      "start": "19:30",
-      "end": "",
-      "end_verified": false,
-      "category": "Sports",
-      "area": "Downtown",
-      "venue": "Kaseya Center",
-      "address": "601 Biscayne Blvd, Miami, FL 33132",
-      "priority": "High",
-      "window": "9:45–10:45 PM",
-      "window_start": "21:45",
-      "window_end": "22:45",
-      "window_type": "rough planning estimate",
-      "note": "Tip-off 7:30 PM.",
-      "source": "https://www.kaseyacenter.com/events"
-    },
     {
       "id": "art-basel-2026",
       "title": "Art Basel Miami Beach · Dec 2–6",
