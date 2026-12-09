@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T08:06:38-05:00",
+  "updated_at": "2026-12-09T08:06:29-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -154,6 +154,25 @@
       "window_type": "rough planning estimate",
       "note": "Kaseya Center weeknight game; doors 6 PM. Expect downtown traffic around Biscayne Blvd after the game.",
       "source": "https://www.nba.com/heat/game/0022600414-bulls-vs-heat-miami-fl-12-21-2026"
+    },
+    {
+      "id": "heat-bulls-dec23-2026",
+      "title": "Chicago Bulls vs Miami HEAT",
+      "date": "2026-12-23",
+      "start": "19:30",
+      "end": "",
+      "end_verified": false,
+      "category": "Sports",
+      "area": "Downtown",
+      "venue": "Kaseya Center",
+      "address": "601 Biscayne Blvd, Miami, FL 33132",
+      "priority": "High",
+      "window": "9:45–11:00 PM",
+      "window_start": "21:45",
+      "window_end": "23:00",
+      "window_type": "rough planning estimate",
+      "note": "Kaseya Center weeknight game right before Christmas. Expect downtown traffic around Biscayne Blvd after the game.",
+      "source": "https://www.kaseyacenter.com/events"
     }
   ]
 }
