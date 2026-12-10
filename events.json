@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T08:06:29-05:00",
+  "updated_at": "2026-12-10T08:06:18-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -97,6 +97,25 @@
       "window_type": "rough planning estimate",
       "note": "Arena crowd; expect Biscayne Blvd congestion after the game.",
       "source": "https://www.nba.com/heat/game/0022600385-clippers-vs-heat-miami-fl-12-18-2026"
+    },
+    {
+      "id": "cfp-texas-tech-miami-2026",
+      "title": "CFP First Round: Texas Tech vs Miami Hurricanes",
+      "date": "2026-12-19",
+      "start": "19:30",
+      "end": "",
+      "end_verified": false,
+      "category": "Sports",
+      "area": "Miami Gardens",
+      "venue": "Hard Rock Stadium",
+      "address": "347 Don Shula Dr, Miami Gardens, FL 33056",
+      "priority": "High",
+      "window": "10:45 PM–12:15 AM",
+      "window_start": "22:45",
+      "window_end": "00:15",
+      "window_type": "rough planning estimate",
+      "note": "Playoff game, sellout crowd expected. Heavy traffic on NW 199th St/Don Shula Dr; use rideshare zone.",
+      "source": "https://miamihurricanes.com/college-football-playoff-information"
     },
     {
       "id": "ryan-castro-2026-dec19",
