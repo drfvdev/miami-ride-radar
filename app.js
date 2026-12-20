@@ -15,7 +15,11 @@ const miamiDate = ms => {
   const z = Object.fromEntries(parts.filter(x => x.type !== "literal").map(x => [x.type, x.value]));
   return z.year+"-"+z.month+"-"+z.day;
 };
-let today = miamiDate(Date.now());
+// Rideshare earnings days run until 4 AM, so the site's "today" does too:
+// at 1 AM Sunday it still shows Saturday night's events.
+const DAY_ROLLOVER_HOUR = 4;
+const drivingDay = ms => miamiDate(ms - DAY_ROLLOVER_HOUR*HOUR);
+let today = drivingDay(Date.now());
 selectedDate = today;
 monthYear = Number(today.slice(0,4));
 monthIndex = Number(today.slice(5,7))-1;
@@ -72,14 +76,14 @@ function windowText(e){
   const w = e._win;
   if(!w) return {time:e.window||"Not available", day:"", text:true};
   const a = timeOf(w.start), b = timeOf(w.end);
-  const time = a.slice(-2)===b.slice(-2) ? a.slice(0,-3)+"–"+b : a+" – "+b;
+  const time = a.slice(-2)===b.slice(-2) ? a.slice(0,-3)+"–"+b : a+"–"+b;
   const startDay = miamiDate(w.start);
   return {time, day:startDay!==e.date ? weekday(startDay) : "", text:false};
 }
 function status(e){
   const w = e._win;
   if(!w) return null;
-  if(now >= w.end) return {key:"done", label:"Pickup window passed"};
+  if(now >= w.end) return {key:"done", label:"Window passed · crowds may still be leaving"};
   if(now >= w.start) return {key:"open", label:"Pickup window open · "+duration(w.end-now)+" left"};
   if(w.start-now < 18*HOUR) return {key:"soon", label:"Pickups start in "+duration(w.start-now)};
   return null;
@@ -125,7 +129,7 @@ function card(e){
  const runs = e.date_end && e.date_end!==e.date ? '<div><dt>Runs</dt><dd>'+esc(shortDate(e.date))+' – '+esc(shortDate(e.date_end))+'</dd></div>' : "";
  return '<article class="opp'+(s?" is-"+s.key:"")+'">'
   +'<div class="opp-top"><div>'+statusLine(e)
-  +'<p class="opp-window'+(w.text?" is-text":"")+'">'+esc(w.time)+(w.day?'<span class="opp-day">'+esc(w.day)+'</span>':"")+'</p>'
+  +'<p class="opp-window'+(w.text?" is-text":w.time.length>14?" is-long":"")+'">'+esc(w.time)+(w.day?'<span class="opp-day">'+esc(w.day)+'</span>':"")+'</p>'
   +'<p class="opp-sub">'+esc(windowLabel(e))+'</p></div>'
   +(isHigh(e)?'<span class="level level-high">High</span>':e.priority?'<span class="level">'+esc(e.priority)+'</span>':"")+'</div>'
   +'<h3><button type="button" class="title-link" data-event="'+esc(e.id)+'">'+esc(e.title)+'</button></h3>'
@@ -150,9 +154,11 @@ const empty = (title,text,action="") => '<div class="empty"><h3>'+esc(title)+'</
 function renderToday(){
  const items = byWindow(events.filter(onToday));
  const ahead = items.filter(e=>status(e)?.key!=="done").length;
- $("#todayDate").textContent = fullDate(today);
- $("#todayCount").textContent = !items.length ? "" : plural(items.length,"event")+(ahead<items.length?", "+ahead+" still ahead":"");
- if(items.length) $("#todayEvents").innerHTML = items.map(card).join("");
+ $("#todayDate").textContent = fullDate(today)+(miamiDate(now)!==today?" · until 4 AM":"");
+ $("#todayCount").textContent = !items.length ? "" : plural(items.length,"event")+(ahead===0?", windows passed":ahead<items.length?", "+ahead+" still ahead":"");
+ const live = items.filter(e=>status(e)?.key!=="done"), passed = items.filter(e=>status(e)?.key==="done");
+ if(items.length) $("#todayEvents").innerHTML = live.map(card).join("")
+  +(passed.length?'<div class="group-h passed-h"><h2>Window passed</h2><span>Listed until 4 AM</span></div>'+passed.map(card).join(""):"");
  else{
   const next = sorted(events.filter(e=>e.date>today))[0];
   $("#todayEvents").innerHTML = empty("No major events tracked today","This feed lists large events only, so it isn't a complete city calendar."+(next?" The next one is below.":""))
@@ -448,7 +454,7 @@ $("#sheetShare").addEventListener("click",()=>detailEvent&&shareEvent(detailEven
 function tick(){
  now = Date.now();
  if(!events.length) return;
- const day = miamiDate(now);
+ const day = drivingDay(now);
  if(day!==today){today = day;selectedDate = day;render();return}
  renderToday();
 }
@@ -463,7 +469,7 @@ async function load(){
   if(!response.ok)throw new Error("Could not load events");
   const payload = await response.json();
   if(!Array.isArray(payload.events))throw new Error("Invalid events feed");
-  now = Date.now();today = miamiDate(now);
+  now = Date.now();today = drivingDay(now);
   events = sorted(payload.events.filter(e=>e.date && e.title).map(e=>({...e,_win:parseWindow(e)})).filter(current));
   updatedAt = payload.updated_at||"";
   buildFilters();render();

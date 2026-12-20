@@ -134,7 +134,9 @@ h1{font-size:28px;line-height:1.15;font-weight:750;letter-spacing:-.025em}
 /* ---------- Opportunity card (today) ---------- */
 .opp{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 .opp.is-open{border-color:var(--live);box-shadow:inset 0 0 0 1px var(--live)}
-.opp.is-done{opacity:.55}
+.opp.is-done .opp-top,.opp.is-done h3,.opp.is-done .opp-place,.opp.is-done .facts{opacity:.6}
+.passed-h{margin-top:24px}
+.passed-h+.opp{margin-top:0}
 .opp.is-done .opp-window{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--faint)}
 .opp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;color:var(--accent-text);margin-bottom:4px}
@@ -142,6 +144,7 @@ h1{font-size:28px;line-height:1.15;font-weight:750;letter-spacing:-.025em}
 .status.s-done{color:var(--faint)}
 .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
 .opp-window{font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.opp-window.is-long{font-size:24px;white-space:nowrap}
 .opp-window.is-text{font-size:20px;letter-spacing:-.01em;line-height:1.25}
 .opp-day{font-size:16px;font-weight:600;color:var(--muted);margin-left:6px;letter-spacing:0}
 .opp-sub{font-size:13px;color:var(--muted);margin-top:4px}
