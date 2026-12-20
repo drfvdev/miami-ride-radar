@@ -1,7 +1,26 @@
 {
-  "updated_at": "2026-12-19T23:23:05-05:00",
+  "updated_at": "2026-12-19T23:28:41-05:00",
   "timezone": "America/New_York",
   "events": [
+    {
+      "id": "panthers-flames-2026-12-19",
+      "title": "Calgary Flames vs Florida Panthers",
+      "date": "2026-12-19",
+      "start": "13:00",
+      "end": "",
+      "end_verified": false,
+      "category": "Sports",
+      "area": "Sunrise",
+      "venue": "Amerant Bank Arena",
+      "address": "1 Panther Pkwy, Sunrise, FL 33323",
+      "priority": "High",
+      "window": "3:45–5:15 PM",
+      "window_type": "estimate: crowd exit after expected end",
+      "note": "Florida Panthers home game. Time from the league schedule feed.",
+      "source": "https://www.nhl.com/panthers/schedule",
+      "window_start": "15:45",
+      "window_end": "17:15"
+    },
     {
       "id": "cfp-texas-tech-miami-2026",
       "title": "CFP First Round: Texas Tech vs Miami Hurricanes",
@@ -60,6 +79,25 @@
       "source": "https://www.nba.com/heat/game/0022600404"
     },
     {
+      "id": "panthers-blues-dec21",
+      "title": "St. Louis Blues vs Florida Panthers",
+      "date": "2026-12-21",
+      "start": "19:00",
+      "end": "",
+      "end_verified": false,
+      "category": "Sports",
+      "area": "Sunrise",
+      "venue": "Amerant Bank Arena",
+      "address": "1 Panther Pkwy, Sunrise, FL 33323",
+      "priority": "Medium",
+      "window": "9:45–11:15 PM",
+      "window_type": "estimate: crowd exit after expected end",
+      "note": "Panthers home game (~19,000); start time not on venue page.",
+      "source": "https://www.amerantbankarena.com/events",
+      "window_start": "21:45",
+      "window_end": "23:15"
+    },
+    {
       "id": "heat-bulls-2026",
       "title": "Chicago Bulls vs Miami HEAT",
       "date": "2026-12-21",
@@ -77,23 +115,6 @@
       "window_type": "estimate: crowd exit after expected end",
       "note": "Kaseya Center weeknight game; doors 6 PM. Expect downtown traffic around Biscayne Blvd after the game.",
       "source": "https://www.nba.com/heat/game/0022600414-bulls-vs-heat-miami-fl-12-21-2026"
-    },
-    {
-      "id": "panthers-blues-dec21",
-      "title": "St. Louis Blues vs Florida Panthers",
-      "date": "2026-12-21",
-      "start": "",
-      "end": "",
-      "end_verified": false,
-      "category": "Sports",
-      "area": "Sunrise",
-      "venue": "Amerant Bank Arena",
-      "address": "1 Panther Pkwy, Sunrise, FL 33323",
-      "priority": "Medium",
-      "window": "9:45-11:15 PM (estimate; puck drop unverified)",
-      "window_type": "rough planning estimate",
-      "note": "Panthers home game (~19,000); start time not on venue page.",
-      "source": "https://www.amerantbankarena.com/events"
     },
     {
       "id": "heat-bulls-dec23-2026",
@@ -115,6 +136,25 @@
       "source": "https://www.kaseyacenter.com/events"
     },
     {
+      "id": "panthers-lightning-dec26",
+      "title": "Tampa Bay Lightning vs Florida Panthers",
+      "date": "2026-12-26",
+      "start": "18:00",
+      "end": "",
+      "end_verified": false,
+      "category": "Sports",
+      "area": "Sunrise",
+      "venue": "Amerant Bank Arena",
+      "address": "1 Panther Pkwy, Sunrise, FL 33323",
+      "priority": "Medium",
+      "window": "8:45–10:15 PM",
+      "window_type": "estimate: crowd exit after expected end",
+      "note": "Panthers home game (~19,000); start time not on venue page.",
+      "source": "https://www.amerantbankarena.com/events",
+      "window_start": "20:45",
+      "window_end": "22:15"
+    },
+    {
       "id": "bebeshito-2026-dec26",
       "title": "Bebeshito: El Comboy Tour USA",
       "date": "2026-12-26",
@@ -132,23 +172,6 @@
       "window_type": "estimate: crowd exit after expected end",
       "note": "Arena crowd; expect Biscayne Blvd congestion at exit.",
       "source": "https://www.kaseyacenter.com/events"
-    },
-    {
-      "id": "panthers-lightning-dec26",
-      "title": "Tampa Bay Lightning vs Florida Panthers",
-      "date": "2026-12-26",
-      "start": "",
-      "end": "",
-      "end_verified": false,
-      "category": "Sports",
-      "area": "Sunrise",
-      "venue": "Amerant Bank Arena",
-      "address": "1 Panther Pkwy, Sunrise, FL 33323",
-      "priority": "Medium",
-      "window": "9:45-11:15 PM (estimate; puck drop unverified)",
-      "window_type": "rough planning estimate",
-      "note": "Panthers home game (~19,000); start time not on venue page.",
-      "source": "https://www.amerantbankarena.com/events"
     },
     {
       "id": "dolphins-chargers-2026",
@@ -189,6 +212,25 @@
       "source": "https://www.kaseyacenter.com/events"
     },
     {
+      "id": "panthers-predators-dec28",
+      "title": "Nashville Predators vs Florida Panthers",
+      "date": "2026-12-28",
+      "start": "19:00",
+      "end": "",
+      "end_verified": false,
+      "category": "Sports",
+      "area": "Sunrise",
+      "venue": "Amerant Bank Arena",
+      "address": "1 Panther Pkwy, Sunrise, FL 33323",
+      "priority": "Medium",
+      "window": "9:45–11:15 PM",
+      "window_type": "estimate: crowd exit after expected end",
+      "note": "Panthers home game (~19,000); start time not on venue page.",
+      "source": "https://www.amerantbankarena.com/events",
+      "window_start": "21:45",
+      "window_end": "23:15"
+    },
+    {
       "id": "maroon5-hardrocklive-dec28",
       "title": "Maroon 5 at Hard Rock Live",
       "date": "2026-12-28",
@@ -206,23 +248,6 @@
       "source": "https://casino.hardrock.com/hollywood/entertainment",
       "window_start": "23:30",
       "window_end": "01:30"
-    },
-    {
-      "id": "panthers-predators-dec28",
-      "title": "Nashville Predators vs Florida Panthers",
-      "date": "2026-12-28",
-      "start": "",
-      "end": "",
-      "end_verified": false,
-      "category": "Sports",
-      "area": "Sunrise",
-      "venue": "Amerant Bank Arena",
-      "address": "1 Panther Pkwy, Sunrise, FL 33323",
-      "priority": "Medium",
-      "window": "9:45-11:15 PM (estimate; puck drop unverified)",
-      "window_type": "rough planning estimate",
-      "note": "Panthers home game (~19,000); start time not on venue page.",
-      "source": "https://www.amerantbankarena.com/events"
     },
     {
       "id": "maroon5-hardrocklive-dec29",
@@ -247,7 +272,7 @@
       "id": "panthers-sabres-dec30",
       "title": "Buffalo Sabres vs Florida Panthers",
       "date": "2026-12-30",
-      "start": "",
+      "start": "19:00",
       "end": "",
       "end_verified": false,
       "category": "Sports",
@@ -255,10 +280,12 @@
       "venue": "Amerant Bank Arena",
       "address": "1 Panther Pkwy, Sunrise, FL 33323",
       "priority": "Medium",
-      "window": "9:45-11:15 PM (estimate; puck drop unverified)",
-      "window_type": "rough planning estimate",
+      "window": "9:45–11:15 PM",
+      "window_type": "estimate: crowd exit after expected end",
       "note": "Panthers home game (~19,000); start time not on venue page.",
-      "source": "https://www.amerantbankarena.com/events"
+      "source": "https://www.amerantbankarena.com/events",
+      "window_start": "21:45",
+      "window_end": "23:15"
     },
     {
       "id": "countdown-miami-nye-2026",
@@ -298,7 +325,7 @@
       "id": "panthers-canadiens-jan2",
       "title": "Montreal Canadiens vs Florida Panthers",
       "date": "2027-01-02",
-      "start": "",
+      "start": "13:00",
       "end": "",
       "end_verified": false,
       "category": "Sports",
@@ -306,10 +333,12 @@
       "venue": "Amerant Bank Arena",
       "address": "1 Panther Pkwy, Sunrise, FL 33323",
       "priority": "Medium",
-      "window": "9:45-11:15 PM (estimate; puck drop unverified)",
-      "window_type": "rough planning estimate",
+      "window": "3:45–5:15 PM",
+      "window_type": "estimate: crowd exit after expected end",
       "note": "Panthers home game (~19,000); start time not on venue page.",
-      "source": "https://www.amerantbankarena.com/events"
+      "source": "https://www.amerantbankarena.com/events",
+      "window_start": "15:45",
+      "window_end": "17:15"
     },
     {
       "id": "bills-dolphins-2027-jan3",
