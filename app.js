@@ -97,8 +97,11 @@ const esc = x => String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">
 const clock = s => {const v = hhmm(s);if(v===null)return "";const h = Math.floor(v/60), m = v%60;return (h%12||12)+":"+String(m).padStart(2,"0")+" "+(h>=12?"PM":"AM")};
 const active = (e,d) => e.date <= d && (e.date_end||e.date) >= d;
 // Still relevant: on today's calendar or later, or last night's event whose pickup window hasn't closed
-const current = e => (e.date_end||e.date) >= today || (e._win && e._win.end > now);
-const onToday = e => active(e,today) || (e.date < today && e._win && e._win.end > now);
+// An event stays listed through the whole earnings day (until 4 AM) in which its pickup window ends,
+// crossed out once the window passes, so its address is always one tap away.
+const lastDay = e => e._win ? drivingDay(e._win.end) : (e.date_end||e.date);
+const current = e => (e.date_end||e.date) >= today || lastDay(e) >= today;
+const onToday = e => active(e,today) || (e.date < today && lastDay(e) >= today);
 const isHigh = e => e.priority === "High";
 // An official end earlier than the start (a 5 AM club close) is the next morning
 const endDay = e => e.end_date && e.end_date!==e.date ? e.end_date : (hhmm(e.end)!==null && hhmm(e.start)!==null && hhmm(e.end) < hhmm(e.start) ? nextDate(e.date,1) : "");
@@ -500,6 +503,8 @@ function computeRadar(){
  $("#rCountToday").textContent = sets.today.length;
  $("#rCountTomorrow").textContent = sets.tomorrow.length;
  $("#rCountWeek").textContent = sets.week.length;
+ const openNow = sets.today.filter(e=>status(e)?.key==="open").length;
+ $("#teaserText").textContent = (openNow ? openNow+" open now · " : "")+sets.today.length+" today · "+sets.week.length+" this week";
  $$("[data-radar-range]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.radarRange===radarRange));
  $("#hudRange").textContent = {today:"Today",tomorrow:"Tomorrow",week:"7 days"}[radarRange];
  radarItems = sets[radarRange];

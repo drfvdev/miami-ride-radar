@@ -354,3 +354,19 @@ h1{font-size:28px;line-height:1.15;font-weight:750;letter-spacing:-.025em}
 .contacts .empty-c{padding:14px 12px;border:1px dashed #262d31;border-radius:12px;font:500 13px/1.5 var(--mono);color:var(--hud)}
 @media (min-width:760px){.radar-panel{padding:18px}.radar-stats .n{font-size:36px}}
 @media (prefers-reduced-motion:reduce){.caret,.live-tag i{animation:none}}
+/* Radar shortcut on Today */
+.radar-teaser{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:10px 12px;border-radius:14px;border:1px solid #20262a;background:#07090a;color:#e3e8e4;text-align:left}
+:root[data-theme="light"] .radar-teaser{border-color:#0b0d0e}
+.rt-scope{flex:none;width:40px;height:40px}
+.rt-scope circle{fill:none;stroke:rgba(245,185,66,.45);stroke-width:1}
+.rt-sweep{transform-origin:20px 20px;animation:rtSpin 4.2s linear infinite}
+.rt-sweep path{fill:rgba(245,185,66,.22);stroke:none}
+.rt-sweep .rt-line{fill:none;stroke:#ffdd96;stroke-width:1.4}
+.rt-scope .rt-blip{fill:#4fd08a;stroke:none}.rt-scope .rt-blip.b2{fill:#f5b942}
+@keyframes rtSpin{to{transform:rotate(360deg)}}
+.rt-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.rt-k{font:700 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#f5b942}
+#teaserText{font:600 13px/1.35 var(--mono)}
+.rt-go{flex:none;width:20px;height:20px;fill:none;stroke:#8c958f;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.rt-sweep{animation:none}}
+.opp-window:not(.is-text){white-space:nowrap}
