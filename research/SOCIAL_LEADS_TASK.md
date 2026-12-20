@@ -32,7 +32,10 @@ Miami time (America/New_York).
    - `Miami traffic (concert OR game OR festival) since:DATE1`
    - `(uber OR lyft OR rideshare) Miami (surge OR pickup) since:DATE1`
    - `(Haiti OR konpa OR kompa) Miami (concert OR match)`
-3. **Reddit** (WebSearch, standard):
+   Then, if they load in Chrome, read the Miami listings on posh.vip, dice.fm, ra.co/events/us/miami and
+   shotgun.live for the next 14 days (big or buzzy parties only). Skip any site that doesn't load.
+3. **Reddit** (WebSearch, standard; Claude in Chrome is blocked on reddit.com, so never open it there or
+   try to get around that block):
    - `site:reddit.com r/Miami this weekend events`
    - `site:reddit.com Miami event tonight OR this weekend`
    - `site:reddit.com (r/MiamiBeach OR r/SouthFlorida OR r/FortLauderdale) event this weekend`

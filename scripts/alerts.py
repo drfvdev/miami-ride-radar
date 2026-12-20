@@ -209,16 +209,16 @@ def with_drafts(email, drafts):
     if not drafts:
         return email
     subject, text, html = email
-    lines = ["", "REDDIT QUESTIONS YOU COULD POST (no official end time yet; not posted by the bot)"]
+    lines = ["", "REDDIT QUESTIONS TO POST YOURSELF (no official end time yet; nothing is posted for you)"]
     for d in drafts:
-        lines.append(f"{d['subreddit']}: {d['text']}")
+        lines.append(f"Copy and post to {d['subreddit']}:\n  {d['text']}")
     box = "".join(
-        f'<div style="margin:6px 0"><b>{escape(d["subreddit"])}</b>'
+        f'<div style="margin:6px 0"><b>Copy and post to {escape(d["subreddit"])}</b>'
         f'<div style="background:#f9fafb;border-radius:8px;padding:8px;margin-top:2px">{escape(d["text"])}</div></div>'
         for d in drafts)
     html = html.replace('<div style="font-size:12px;color:#9ca3af;margin-top:16px">',
                         '<div style="border:1px dashed #d1d5db;border-radius:10px;padding:10px;margin-top:12px;font-size:14px;color:#374151">'
-                        '<div style="font-weight:700">Reddit questions you could post</div>'
+                        '<div style="font-weight:700">Reddit questions to post yourself</div>'
                         '<div style="font-size:12px;color:#6b7280">No official end time yet. Drafts only: nothing is posted for you.</div>'
                         + box + '</div><div style="font-size:12px;color:#9ca3af;margin-top:16px">', 1)
     return subject, text.replace(TEXT_FOOTER, "") + "\n".join(lines) + TEXT_FOOTER, html

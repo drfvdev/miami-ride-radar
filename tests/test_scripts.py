@@ -266,8 +266,8 @@ class RedditDrafts(unittest.TestCase):
     def test_email_gets_drafts(self):
         email = ("S", "body" + alerts.TEXT_FOOTER, alerts.html_page("H", "s", "x"))
         out = alerts.with_drafts(email, [{"subreddit": "r/Miami", "text": "When does Show A end?"}])
-        self.assertIn("r/Miami: When does Show A end?", out[1])
-        self.assertIn("Reddit questions you could post", out[2])
+        self.assertIn("Copy and post to r/Miami:\n  When does Show A end?", out[1])
+        self.assertIn("Copy and post to r/Miami", out[2])
         self.assertIn("nothing is posted for you", out[2])
 
 
