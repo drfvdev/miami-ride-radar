@@ -171,7 +171,7 @@ class BacktestGtaWeek(unittest.TestCase):
         got = {e["id"]: (e.get("window_start"), e.get("window_end")) for e in out["events"]}
         self.assertEqual(got["gta-clevelander"], ("19:00", "21:00"))
         self.assertEqual(got["gta-nine1nine"], ("02:30", "04:30"))
-        self.assertEqual(got["heat-bucks"], ("21:30", "23:00"))
+        self.assertEqual(got["heat-bucks"], ("20:45", "23:45"))
         self.assertEqual(next(e for e in out["events"] if e["id"] == "gta-fest")["window"], "11:00 PM–1:00 AM")
 
 
@@ -247,7 +247,7 @@ class SportsDedupe(unittest.TestCase):
         out, _, log = up.merge(feed(old), {"events": [p]}, TODAY, NOW)
         self.assertEqual(ids(out), ["panthers-blues-dec21"])
         self.assertEqual(out["events"][0]["start"], "19:00")
-        self.assertEqual(out["events"][0]["window_start"], "21:45")
+        self.assertEqual(out["events"][0]["window_start"], "21:00")
 
     def test_window_optional_when_computable(self):
         out, _, _ = up.merge(feed(), {"events": [prop("a", "2026-10-25", window="", window_type="")]}, TODAY, NOW)
@@ -275,10 +275,10 @@ class Windows(unittest.TestCase):
         self.assertEqual(self.win(start="20:00", end="23:00", end_verified=True)[:2], ("23:00", "01:00"))
 
     def test_sports_by_sport(self):
-        self.assertEqual(self.win(category="Sports", title="Miami HEAT vs Bulls", start="19:30")[:2], ("22:00", "23:30"))
+        self.assertEqual(self.win(category="Sports", title="Miami HEAT vs Bulls", start="19:30")[:2], ("21:15", "00:15"))
         self.assertEqual(self.win(category="Sports", title="Haiti vs Jamaica friendly", venue="Chase Stadium",
-                                  start="20:00")[:2], ("21:55", "23:25"))
-        self.assertEqual(self.win(category="Sports", title="Dolphins vs Bills", start="13:00")[:2], ("16:15", "17:45"))
+                                  start="20:00")[:2], ("21:10", "00:10"))
+        self.assertEqual(self.win(category="Sports", title="Dolphins vs Bills", start="13:00")[:2], ("15:30", "18:30"))
 
     def test_club_closing_time(self):
         self.assertEqual(self.win(category="Festival", start="16:00", end="04:00", end_verified=True)[:2],
@@ -440,3 +440,23 @@ class QuickCheck(unittest.TestCase):
     def test_blocked_page_is_an_error(self):
         with self.assertRaises(RuntimeError):
             self.run_page("<html>Access denied</html>", [])
+
+
+class LyftCalibration(unittest.TestCase):
+    def test_heat_kings_matches_lyft_bonus_zone(self):
+        # Lyft bonus Dec 20, 2026: Kaseya Center 7:45-10:45 PM for the 6 PM tipoff
+        w = up.pickup_window({"category": "Sports", "title": "Miami HEAT vs Sacramento Kings",
+                                         "venue": "Kaseya Center", "start": "18:00"})
+        self.assertEqual(w[:3], ("19:45", "22:45", "7:45–10:45 PM"))
+
+    def test_bonus_zone_wins_and_survives_a_later_run(self):
+        from datetime import datetime
+        old = ev("heat-kings-2026", "2026-12-20", title="Miami HEAT vs Kings", category="Sports",
+                 venue="Kaseya Center", start="18:00")
+        old["bonus_zone"] = {"start": "19:30", "end": "23:00", "app": "Lyft", "source": "driver"}
+        up.apply_window(old)
+        self.assertEqual(old["window"], "7:30–11:00 PM")
+        again = {k: v for k, v in old.items() if k not in ("bonus_zone", "window_start", "window_end", "window")}
+        again["window_type"] = "rough planning estimate"
+        out, _, _ = up.merge({"events": [old]}, {"events": [again]}, date(2026, 12, 20), datetime.now(up.TZ))
+        self.assertEqual(out["events"][0]["window"], "7:30–11:00 PM")

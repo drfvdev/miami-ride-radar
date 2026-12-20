@@ -96,6 +96,7 @@ SPORT_LENGTH = [
     (r"panthers|nhl|hockey", 165),
     (r"ufc|boxing|wrestling|aew|wwe|fight", 210),
 ]
+SPORT_EARLY_LEAVERS, SPORT_TAIL = 45, 135
 STADIUMS = r"hard rock stadium|loandepot|chase stadium|fiu stadium|orange bowl"
 CLOSING_KINDS = r"festival|club|nightlife|party"
 
@@ -122,7 +123,8 @@ def clock_text(a, b):
 def pickup_window(e):
     """(window_start, window_end, window_text, window_type) for when the crowd leaves, or None.
 
-    Sports: final whistle to 1.5 h after. Concerts and shows: expected end (official, or
+    Sports: 45 min before the expected final whistle (early leavers) to 2 h 15 min after it
+    (calibrated on an official Lyft bonus zone). Concerts and shows: expected end (official, or
     at least 11:30 PM for evening shows) to 2 h after, 2.5 h at stadiums. Festivals, clubs
     and parties: official closing time to 1 h after. Conventions and anything without a
     usable time keep the researched window.
@@ -138,7 +140,9 @@ def pickup_window(e):
             end = start + next((n for pat, n in SPORT_LENGTH if re.search(pat, text)), 180)
         else:
             return None
-        after = 90
+        # Calibrated on Lyft's bonus zone for HEAT vs Kings, Dec 20, 2026 (6 PM tipoff):
+        # 7:45-10:45 PM, i.e. 45 min before the expected end (early leavers) to 2 h 15 min after.
+        before, after = SPORT_EARLY_LEAVERS, SPORT_TAIL
     elif cat in ("concert", "special event") or re.search(r"concert|tour|show", text):
         if official:
             end = mins(e["end"])
@@ -155,11 +159,24 @@ def pickup_window(e):
         return None
     if start is not None and end < start:  # official end after midnight
         end += 1440
+    if cat == "sports":
+        begin = end - before if start is None else max(end - before, start)
+    else:
+        begin = end
     kind = "estimate from official end time" if official else "estimate: crowd exit after expected end"
-    return hhmm_of(end), hhmm_of(end + after), clock_text(end, end + after), kind
+    return hhmm_of(begin), hhmm_of(end + after), clock_text(begin, end + after), kind
 
 
 def apply_window(e):
+    bz = e.get("bonus_zone")
+    if isinstance(bz, dict) and re.fullmatch(r"\d\d:\d\d", str(bz.get("start", ""))) \
+            and re.fullmatch(r"\d\d:\d\d", str(bz.get("end", ""))):
+        a, b = mins(bz["start"]), mins(bz["end"])
+        b += 1440 if b <= a else 0
+        e["window_start"], e["window_end"] = bz["start"], bz["end"]
+        e["window"] = clock_text(a, b)
+        e["window_type"] = "estimate from an official rideshare bonus zone"
+        return e
     w = pickup_window(e)
     if w:
         e["window_start"], e["window_end"], e["window"], e["window_type"] = w
@@ -300,6 +317,9 @@ def merge(feed, proposals, today, now):
             e["end"], e["end_verified"] = old["end"], True
             if old.get("end_date"):
                 e["end_date"] = old["end_date"]
+        if not rescheduled and old.get("bonus_zone") and not e.get("bonus_zone"):
+            e["bonus_zone"] = old["bonus_zone"]  # a reported Lyft/Uber bonus zone beats any estimate
+            apply_window(e)
         if rescheduled:
             notices.append({"type": "rescheduled", "id": e["id"], "title": e["title"],
                             "from": old["date"], "to": e["date"], "source": e["source"]})

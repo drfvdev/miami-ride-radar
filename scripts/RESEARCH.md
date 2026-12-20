@@ -231,3 +231,13 @@ Finish with a short summary:
 - events skipped, and why
 - the commit hash
 - one line per checklist item (your `coverage`)
+
+### Rideshare bonus zones (ground truth)
+
+When the driver reports an official Lyft or Uber bonus or surge-zone notification for an event (place and
+hours), that is ground truth for its pickup window. Keep it in the event as
+`"bonus_zone": {"start": "HH:MM", "end": "HH:MM", "app": "Lyft", "source": "..."}`. The updater then
+uses it as the window and keeps it through later runs, so never remove it. Also use it to calibrate similar
+events: the sports rule (45 min before the expected final whistle to 2 h 15 min after) comes from Lyft's
+7:45-10:45 PM zone for HEAT vs Kings on Dec 20, 2026 (6 PM tipoff). If a new report disagrees with the rule
+for a whole type of event, say so in the summary so the rule can be adjusted.

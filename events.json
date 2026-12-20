@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T08:10:06-05:00",
+  "updated_at": "2026-12-20T10:59:24-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -90,12 +90,18 @@
       "venue": "Kaseya Center",
       "address": "601 Biscayne Blvd, Miami, FL 33132",
       "priority": "High",
-      "window": "8:30–10:00 PM",
-      "window_start": "20:30",
-      "window_end": "22:00",
-      "window_type": "estimate: crowd exit after expected end",
+      "window": "7:45–10:45 PM",
+      "window_start": "19:45",
+      "window_end": "22:45",
+      "window_type": "estimate from an official rideshare bonus zone",
       "note": "Sunday arena crowd; expect Biscayne Blvd congestion after the game.",
-      "source": "https://www.nba.com/heat/game/0022600404"
+      "source": "https://www.nba.com/heat/game/0022600404",
+      "bonus_zone": {
+        "start": "19:45",
+        "end": "22:45",
+        "app": "Lyft",
+        "source": "Lyft driver bonus notification reported by the driver, Dec 20, 2026: $6 per pickup in the Kaseya Center zone 7:45-10:45 PM"
+      }
     },
     {
       "id": "liv-2026-12-20",
@@ -128,12 +134,12 @@
       "venue": "Amerant Bank Arena",
       "address": "1 Panther Pkwy, Sunrise, FL 33323",
       "priority": "Medium",
-      "window": "9:45–11:15 PM",
+      "window": "9:00 PM–12:00 AM",
       "window_type": "estimate: crowd exit after expected end",
       "note": "Panthers home game (~19,000); start time not on venue page.",
       "source": "https://www.amerantbankarena.com/events",
-      "window_start": "21:45",
-      "window_end": "23:15"
+      "window_start": "21:00",
+      "window_end": "00:00"
     },
     {
       "id": "heat-bulls-2026",
@@ -147,9 +153,9 @@
       "venue": "Kaseya Center",
       "address": "601 Biscayne Blvd, Miami, FL 33132",
       "priority": "High",
-      "window": "10:00–11:30 PM",
-      "window_start": "22:00",
-      "window_end": "23:30",
+      "window": "9:15 PM–12:15 AM",
+      "window_start": "21:15",
+      "window_end": "00:15",
       "window_type": "estimate: crowd exit after expected end",
       "note": "Kaseya Center weeknight game; doors 6 PM. Expect downtown traffic around Biscayne Blvd after the game.",
       "source": "https://www.nba.com/heat/game/0022600414-bulls-vs-heat-miami-fl-12-21-2026"
@@ -166,9 +172,9 @@
       "venue": "Kaseya Center",
       "address": "601 Biscayne Blvd, Miami, FL 33132",
       "priority": "High",
-      "window": "10:00–11:30 PM",
-      "window_start": "22:00",
-      "window_end": "23:30",
+      "window": "9:15 PM–12:15 AM",
+      "window_start": "21:15",
+      "window_end": "00:15",
       "window_type": "estimate: crowd exit after expected end",
       "note": "Kaseya Center weeknight game right before Christmas. Expect downtown traffic around Biscayne Blvd after the game.",
       "source": "https://www.kaseyacenter.com/events"
@@ -261,12 +267,12 @@
       "venue": "Amerant Bank Arena",
       "address": "1 Panther Pkwy, Sunrise, FL 33323",
       "priority": "Medium",
-      "window": "8:45–10:15 PM",
+      "window": "8:00–11:00 PM",
       "window_type": "estimate: crowd exit after expected end",
       "note": "Panthers home game (~19,000); start time not on venue page.",
       "source": "https://www.amerantbankarena.com/events",
-      "window_start": "20:45",
-      "window_end": "22:15"
+      "window_start": "20:00",
+      "window_end": "23:00"
     },
     {
       "id": "bebeshito-2026-dec26",
@@ -394,9 +400,9 @@
       "venue": "Hard Rock Stadium",
       "address": "347 Don Shula Dr, Miami Gardens, FL 33056",
       "priority": "High",
-      "window": "4:15–5:45 PM",
-      "window_start": "16:15",
-      "window_end": "17:45",
+      "window": "3:30–6:30 PM",
+      "window_start": "15:30",
+      "window_end": "18:30",
       "window_type": "estimate: crowd exit after expected end",
       "note": "Stadium crowd; heavy NFL gameday traffic on NW 199th St and the Turnpike.",
       "source": "https://www.hardrockstadium.com/events/"
@@ -413,9 +419,9 @@
       "venue": "Kaseya Center",
       "address": "601 Biscayne Blvd, Miami, FL 33132",
       "priority": "High",
-      "window": "8:30–10:00 PM",
-      "window_start": "20:30",
-      "window_end": "22:00",
+      "window": "7:45–10:45 PM",
+      "window_start": "19:45",
+      "window_end": "22:45",
       "window_type": "estimate: crowd exit after expected end",
       "note": "Sunday arena crowd; expect Biscayne Blvd congestion after the game.",
       "source": "https://www.kaseyacenter.com/events"
@@ -470,12 +476,12 @@
       "venue": "Amerant Bank Arena",
       "address": "1 Panther Pkwy, Sunrise, FL 33323",
       "priority": "Medium",
-      "window": "9:45–11:15 PM",
+      "window": "9:00 PM–12:00 AM",
       "window_type": "estimate: crowd exit after expected end",
       "note": "Panthers home game (~19,000); start time not on venue page.",
       "source": "https://www.amerantbankarena.com/events",
-      "window_start": "21:45",
-      "window_end": "23:15"
+      "window_start": "21:00",
+      "window_end": "00:00"
     },
     {
       "id": "maroon5-hardrocklive-dec28",
@@ -527,12 +533,12 @@
       "venue": "Amerant Bank Arena",
       "address": "1 Panther Pkwy, Sunrise, FL 33323",
       "priority": "Medium",
-      "window": "9:45–11:15 PM",
+      "window": "9:00 PM–12:00 AM",
       "window_type": "estimate: crowd exit after expected end",
       "note": "Panthers home game (~19,000); start time not on venue page.",
       "source": "https://www.amerantbankarena.com/events",
-      "window_start": "21:45",
-      "window_end": "23:15"
+      "window_start": "21:00",
+      "window_end": "00:00"
     },
     {
       "id": "countdown-miami-nye-2026",
@@ -634,12 +640,12 @@
       "venue": "Amerant Bank Arena",
       "address": "1 Panther Pkwy, Sunrise, FL 33323",
       "priority": "Medium",
-      "window": "3:45–5:15 PM",
+      "window": "3:00–6:00 PM",
       "window_type": "estimate: crowd exit after expected end",
       "note": "Panthers home game (~19,000); start time not on venue page.",
       "source": "https://www.amerantbankarena.com/events",
-      "window_start": "15:45",
-      "window_end": "17:15"
+      "window_start": "15:00",
+      "window_end": "18:00"
     },
     {
       "id": "marcello-hernandez-hardrocklive-jan2",
@@ -689,12 +695,12 @@
       "venue": "Hard Rock Stadium",
       "address": "347 Don Shula Dr, Miami Gardens, FL 33056",
       "priority": "High",
-      "window": "4:15–5:45 PM",
+      "window": "3:30–6:30 PM",
       "window_type": "estimate: crowd exit after expected end",
       "note": "NFL game day, large crowd; leave surge about 4 PM.",
       "source": "https://www.hardrockstadium.com/events",
-      "window_start": "16:15",
-      "window_end": "17:45"
+      "window_start": "15:30",
+      "window_end": "18:30"
     },
     {
       "id": "orange-bowl-cfp-semifinal-2027",
@@ -708,12 +714,12 @@
       "venue": "Hard Rock Stadium",
       "address": "347 Don Shula Dr, Miami Gardens, FL 33056",
       "priority": "High",
-      "window": "11:00 PM–12:30 AM",
+      "window": "10:15 PM–1:15 AM",
       "window_type": "estimate: crowd exit after expected end",
       "note": "Stadium sellout crowd (~65,000); heavy traffic on NW 199th St/Florida Turnpike after the game.",
       "source": "https://www.hardrockstadium.com/events",
-      "window_start": "23:00",
-      "window_end": "00:30"
+      "window_start": "22:15",
+      "window_end": "01:15"
     }
   ]
 }
