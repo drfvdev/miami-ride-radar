@@ -45,6 +45,7 @@
    <button type="button" data-view="today">Today</button>
    <button type="button" data-view="upcoming">Upcoming</button>
    <button type="button" data-view="calendar">Calendar</button>
+   <button type="button" data-view="radar">Radar</button>
   </nav>
   <div class="tools">
    <button id="refreshButton" class="icon-btn" type="button" aria-label="Refresh listings" title="Refresh listings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></button>
@@ -116,6 +117,37 @@
   <div class="group-h"><h2 id="selectedDayTitle"></h2><span id="selectedDayCount"></span></div>
   <div id="selectedDayEvents"></div>
  </section>
+ <section id="radarView" class="view" hidden aria-labelledby="radarHeading">
+  <div class="page-head radar-head">
+   <p class="live-tag"><i aria-hidden="true"></i>Live scan</p>
+   <h1 id="radarHeading">Event radar</h1>
+   <p class="page-sub">Miami-Dade and Broward, from today&#39;s research</p>
+  </div>
+  <div class="radar-panel">
+   <div class="radar-stats" role="group" aria-label="What the radar shows">
+    <button type="button" data-radar-range="today" aria-pressed="true"><span class="n" id="rCountToday">–</span><span class="l">Today</span></button>
+    <button type="button" data-radar-range="tomorrow" aria-pressed="false"><span class="n" id="rCountTomorrow">–</span><span class="l">Tomorrow</span></button>
+    <button type="button" data-radar-range="week" aria-pressed="false"><span class="n" id="rCountWeek">–</span><span class="l">Next 7 days</span></button>
+   </div>
+   <div class="scope-wrap">
+    <canvas id="radarCanvas" role="img" aria-label="Radar map of Miami-Dade and Broward with event locations. The list below has the same events."></canvas>
+    <div class="hud hud-tl" aria-hidden="true">Scan <b id="hudRange">Today</b></div>
+    <div class="hud hud-tr" id="hudClock" aria-hidden="true"></div>
+    <div class="hud hud-bl" aria-hidden="true">Range 25 mi</div>
+    <div class="hud hud-br" id="hudCount" aria-hidden="true"></div>
+   </div>
+   <div class="readout">
+    <p><span class="who">RADAR ›</span> <span id="radarMsg" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span><span id="radarMsgSr" class="sr-only" aria-live="polite"></span></p>
+    <p class="readout-sub" id="radarSub"></p>
+   </div>
+   <div class="radar-tools">
+    <button id="radarLocate" type="button" class="btn btn-sm hud-btn" aria-pressed="false">Show my position</button>
+    <button id="radarShare" type="button" class="btn btn-sm hud-btn">Share radar</button>
+   </div>
+   <div class="contacts-h"><span>Contacts</span><span id="contactsCount"></span></div>
+   <ol id="radarContacts" class="contacts"></ol>
+  </div>
+ </section>
 </main>
 
 <footer class="wrap footer">
@@ -127,6 +159,7 @@
  <button type="button" data-view="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg><span>Today</span></button>
  <button type="button" data-view="upcoming"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Upcoming</span></button>
  <button type="button" data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Calendar</span></button>
+ <button type="button" data-view="radar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12 18 6"/><circle cx="15.6" cy="15.2" r="1" fill="currentColor"/></svg><span>Radar</span></button>
 </nav>
 
 <dialog id="sheet" class="sheet" aria-labelledby="sheetTitle">

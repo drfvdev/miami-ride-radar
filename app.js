@@ -294,10 +294,10 @@ function showNotice(title,text){
  $("#feedNotice").hidden = false;
 }
 
-function render(){renderToday();renderUpcoming();renderCalendar();renderFreshness()}
+function render(){renderToday();renderUpcoming();renderCalendar();renderFreshness();renderRadar()}
 
 // ---------- Navigation ----------
-const VIEWS = ["today","upcoming","calendar"];
+const VIEWS = ["today","upcoming","calendar","radar"];
 function navigate(view,{push=true}={}){
  if(!VIEWS.includes(view)) view = "today";
  const changed = view!==currentView;
@@ -306,6 +306,7 @@ function navigate(view,{push=true}={}){
  $$(".tabs [data-view], .tabbar [data-view]").forEach(b=>{const on = b.dataset.view===view;b.classList.toggle("active",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  if(push && location.hash.slice(1)!==view) history.pushState(null,"","#"+view);
  if(changed) window.scrollTo({top:0,behavior:"instant"});
+ if(view==="radar"){if(changed)startRadar(true)}else stopRadar();
 }
 // #today, #upcoming, #calendar, or a shared link like #event=some-id
 function route(){
@@ -411,6 +412,337 @@ window.addEventListener("focus",syncTheme);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncTheme()});
 setInterval(syncTheme,4000);
 
+// ---------- Radar ----------
+// A working radar: every blip is a real listing from events.json, placed at its venue.
+const R_CENTER = {lat:25.90, lng:-80.235}, R_MILES = 25, SWEEP_MS = 4200, TRAIL = Math.PI*0.42;
+const KM_LAT = 111.0, KM_LNG = 111.32*Math.cos(25.9*Math.PI/180), KM_MI = 1.609;
+// [match text in venue/address, lat, lng, short label]
+const VENUE_COORDS = [
+ ["kaseya",25.7814,-80.1870,"Kaseya Center"],["hard rock stadium",25.9580,-80.2389,"Hard Rock Stadium"],
+ ["amerant",26.1584,-80.3256,"Amerant Bank Arena"],["hard rock live",26.0517,-80.2110,"Hard Rock Live"],
+ ["seminole hard rock",26.0517,-80.2110,"Hard Rock Live"],["guitar hotel",26.0517,-80.2110,"Hard Rock Hollywood"],
+ ["bayfront",25.7753,-80.1860,"Bayfront Park"],["fpl solar",25.7753,-80.1860,"Bayfront Park"],
+ ["chase stadium",26.1930,-80.1610,"Chase Stadium"],["loandepot",25.7781,-80.2196,"loanDepot park"],
+ ["fiu stadium",25.7525,-80.3791,"FIU Stadium"],["pitbull stadium",25.7525,-80.3791,"Pitbull Stadium"],
+ ["watsco",25.7136,-80.2790,"Watsco Center"],["fillmore",25.7915,-80.1325,"The Fillmore"],
+ ["arsht",25.7880,-80.1896,"Arsht Center"],["knight center",25.7712,-80.1913,"Knight Center"],
+ ["bandshell",25.8526,-80.1203,"MB Bandshell"],["mana wynwood",25.8017,-80.1990,"Mana Wynwood"],
+ ["factory town",25.8170,-80.2590,"Factory Town"],["convention center",25.7952,-80.1335,"MB Convention Ctr"],
+ ["fontainebleau",25.8180,-80.1225,"Fontainebleau"],["e11even",25.7849,-80.1932,"E11EVEN"],
+ ["club space",25.7867,-80.1925,"Club Space"],["clevelander",25.7801,-80.1307,"Clevelander"],
+ ["hard rock cafe",25.7790,-80.1870,"Bayside"],["bayside",25.7785,-80.1867,"Bayside"],
+ ["miami-dade county fair",25.7530,-80.3830,"Fair Expo Center"],["fair expo",25.7530,-80.3830,"Fair Expo Center"],
+ ["homestead-miami speedway",25.4520,-80.4090,"Homestead Speedway"],["miami international autodrome",25.9581,-80.2389,"Autodrome"],
+ ["marlins park",25.7781,-80.2196,"loanDepot park"],["frost science",25.7853,-80.1872,"Frost Science"],
+ ["pérez art museum",25.7859,-80.1863,"PAMM"],["perez art museum",25.7859,-80.1863,"PAMM"],
+ ["broward center",26.1194,-80.1490,"Broward Center"],["war memorial",26.1371,-80.1374,"War Memorial"],
+ ["las olas",26.1190,-80.1370,"Las Olas"],["fort lauderdale beach",26.1220,-80.1040,"FTL Beach"]
+];
+const AREA_COORDS = {
+ "downtown":[25.7750,-80.1920],"brickell":[25.7600,-80.1930],"miami beach":[25.7900,-80.1320],"south beach":[25.7800,-80.1310],
+ "wynwood":[25.8010,-80.1990],"little havana":[25.7700,-80.2200],"coral gables":[25.7210,-80.2680],"coconut grove":[25.7290,-80.2410],
+ "doral":[25.8190,-80.3550],"hialeah":[25.8570,-80.2780],"miami gardens":[25.9420,-80.2460],"north miami":[25.8900,-80.1870],
+ "aventura":[25.9560,-80.1390],"sunny isles":[25.9500,-80.1220],"bal harbour":[25.8910,-80.1270],"hollywood":[26.0110,-80.1490],
+ "hallandale":[25.9810,-80.1480],"fort lauderdale":[26.1220,-80.1430],"sunrise":[26.1570,-80.2860],"pembroke pines":[26.0080,-80.2960],
+ "miramar":[25.9780,-80.2820],"davie":[26.0760,-80.2520],"pompano beach":[26.2380,-80.1250],"kendall":[25.6790,-80.3600],
+ "homestead":[25.4680,-80.4770],"key biscayne":[25.6930,-80.1630],"miami":[25.7750,-80.1920]
+};
+// Simplified coastline: mainland plus Miami Beach as one shape, Biscayne Bay cut in, Key Biscayne separate.
+const LAND = [[26.42,-80.70],[26.42,-80.066],[26.35,-80.070],[26.26,-80.079],[26.20,-80.094],[26.12,-80.104],[26.09,-80.108],[26.03,-80.114],[25.98,-80.118],[25.93,-80.120],[25.90,-80.122],[25.85,-80.119],[25.81,-80.122],[25.79,-80.127],[25.768,-80.131],[25.768,-80.141],[25.79,-80.146],[25.83,-80.141],[25.86,-80.137],[25.89,-80.133],[25.905,-80.138],[25.88,-80.160],[25.85,-80.175],[25.82,-80.183],[25.79,-80.186],[25.765,-80.189],[25.745,-80.205],[25.725,-80.235],[25.70,-80.255],[25.67,-80.276],[25.62,-80.305],[25.57,-80.325],[25.52,-80.335],[25.45,-80.338],[25.38,-80.36],[25.38,-80.70]];
+const KEY_BISCAYNE = [[25.735,-80.165],[25.722,-80.152],[25.69,-80.153],[25.665,-80.157],[25.672,-80.171],[25.705,-80.168],[25.73,-80.173]];
+const ROADS = [
+ ["I-95",[[26.42,-80.098],[26.28,-80.118],[26.20,-80.150],[26.10,-80.160],[26.00,-80.170],[25.955,-80.200],[25.90,-80.207],[25.85,-80.207],[25.80,-80.205],[25.775,-80.201],[25.752,-80.208]]],
+ ["TPK",[[26.42,-80.165],[26.27,-80.178],[26.15,-80.205],[26.03,-80.207],[25.96,-80.238],[25.90,-80.290],[25.80,-80.335],[25.70,-80.385],[25.60,-80.400],[25.47,-80.440]]],
+ ["I-595",[[26.10,-80.380],[26.090,-80.250],[26.085,-80.160]]],
+ ["I-75",[[26.15,-80.370],[26.10,-80.375],[26.00,-80.345],[25.93,-80.330],[25.875,-80.320]]],
+ ["SR 836",[[25.79,-80.395],[25.785,-80.300],[25.780,-80.215],[25.785,-80.190]]]
+];
+const PLACES = [["Fort Lauderdale",26.135,-80.175],["Hollywood",26.011,-80.180],["Sunrise",26.172,-80.300],["Pembroke Pines",26.040,-80.400],["Miami Gardens",25.915,-80.300],["Hialeah",25.857,-80.290],["Doral",25.820,-80.360],["Downtown",25.760,-80.232],["Miami Beach",25.805,-80.108],["Coral Gables",25.715,-80.280],["Kendall",25.670,-80.360],["Aventura",25.975,-80.150]];
+
+const reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : {matches:false};
+let radarRange = "today", radarItems = [], blips = [], me = null, scanStart = 0, scanDone = false, rafId = 0, typeTimer = 0;
+let scopeW = 0, dpr = 1, baseLayer = null, lastClock = "", lastFound = -1, radarFinal = "";
+const canvas = $("#radarCanvas"), cx2d = canvas.getContext("2d");
+
+function coordsOf(e){
+ if(typeof e.lat==="number" && typeof e.lng==="number") return {lat:e.lat,lng:e.lng,label:e.venue||""};
+ const hay = ((e.venue||"")+" "+(e.address||"")+" "+(e.title||"")).toLowerCase();
+ for(const [k,lat,lng,label] of VENUE_COORDS) if(hay.includes(k)) return {lat,lng,label};
+ const a = AREA_COORDS[(e.area||"").toLowerCase()];
+ return a ? {lat:a[0],lng:a[1],label:e.venue||e.area} : null;
+}
+const milesBetween = (a,b) => Math.hypot((a.lat-b.lat)*KM_LAT,(a.lng-b.lng)*KM_LNG)/KM_MI;
+const compass = (from,to) => ["N","NE","E","SE","S","SW","W","NW"][Math.round(((Math.atan2((to.lng-from.lng)*KM_LNG,(to.lat-from.lat)*KM_LAT)*180/Math.PI)+360)%360/45)%8];
+const shortLabel = s => s.length>18 ? s.slice(0,17)+"…" : s;
+
+function radarSets(){
+ const tomorrow = nextDate(today,1), weekEnd = nextDate(today,6);
+ return {
+  today: byWindow(events.filter(onToday)),
+  tomorrow: byWindow(events.filter(e=>active(e,tomorrow))),
+  week: sorted(events.filter(e=>onToday(e) || (e.date<=weekEnd && (e.date_end||e.date)>=today)))
+ };
+}
+function chip(e){
+ const s = status(e);
+ if(radarRange==="today" || (s && s.key==="open")){
+  if(s?.key==="open") return ["s-open","Open · "+duration(e._win.end-now)];
+  if(s?.key==="soon") return ["s-soon","In "+duration(e._win.start-now)];
+  if(s?.key==="done") return ["s-done","Passed"];
+ }
+ return ["s-later", e.date===today ? "Today" : relativeDay(e.date)];
+}
+function computeRadar(){
+ if(!events.length) return;
+ const sets = radarSets();
+ $("#rCountToday").textContent = sets.today.length;
+ $("#rCountTomorrow").textContent = sets.tomorrow.length;
+ $("#rCountWeek").textContent = sets.week.length;
+ $$("[data-radar-range]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.radarRange===radarRange));
+ $("#hudRange").textContent = {today:"Today",tomorrow:"Tomorrow",week:"7 days"}[radarRange];
+ radarItems = sets[radarRange];
+ // One blip per venue
+ const groups = new Map();
+ radarItems.forEach((e,i)=>{
+  e._n = i+1;
+  const c = coordsOf(e);if(!c)return;
+  const key = c.lat.toFixed(3)+","+c.lng.toFixed(3);
+  if(!groups.has(key)) groups.set(key,{lat:c.lat,lng:c.lng,label:c.label,items:[]});
+  groups.get(key).items.push(e);
+ });
+ blips = [...groups.values()];
+ // Contacts
+ $("#contactsCount").textContent = plural(radarItems.length,"contact");
+ $("#radarContacts").innerHTML = radarItems.length ? radarItems.map(e=>{
+  const [cls,label] = chip(e), w = windowText(e), c = coordsOf(e);
+  const where = me && c ? Math.round(milesBetween(me,c))+" mi "+compass(me,c) : (e.area||"");
+  const day = radarRange==="today" ? "" : relativeDay(e.date)+" · ";
+  return '<li><button type="button" class="contact'+(cls==="s-done"?" is-done":"")+'" data-event="'+esc(e.id)+'">'
+   +'<span class="c-id">'+String(e._n).padStart(2,"0")+'</span>'
+   +'<span class="c-main"><span class="c-title">'+esc(e.title)+'</span><span class="c-meta">'+esc(day+(e.venue||"")+(where?" · "+where:""))+'</span></span>'
+   +'<span class="c-side"><span class="c-win">'+esc(w.time+(w.day?" "+w.day:""))+'</span><span class="c-st '+cls+'">'+esc(label)+'</span></span>'
+   +'</button></li>';
+ }).join("") : '<li class="empty-c">No contacts in this range. Try Next 7 days.</li>';
+ radarFinal = radarMessage(sets);
+ $("#radarSub").textContent = (updatedAt ? "Feed updated "+updatedLabel()+" · " : "")+"Times are Miami time";
+ if(scanDone) setReadout(radarFinal,false);
+ if(reduceMotion.matches) drawFrame(performance.now());
+}
+function updatedLabel(){
+ const t = Date.parse(updatedAt);if(isNaN(t))return "";
+ const d = miamiDate(t);
+ return (d===miamiDate(now)?"today":d===nextDate(miamiDate(now),-1)?"yesterday":shortDate(d))+" "+timeOf(t);
+}
+function radarMessage(sets){
+ const list = radarItems, highs = list.filter(isHigh).length;
+ if(radarRange==="today"){
+  if(!list.length){
+   const next = sorted(events.filter(e=>e.date>today))[0];
+   return "Quiet tonight. No major events on the radar."+(next?" Next contact: "+next.title+", "+(next.date===nextDate(today,1)?"tomorrow":fullDate(next.date).split(",")[0])+" at "+next.venue+".":"");
+  }
+  const open = list.filter(e=>status(e)?.key==="open"), soon = list.filter(e=>status(e)?.key==="soon"), live = list.filter(e=>status(e)?.key!=="done");
+  let msg = plural(list.length,"event")+" on the radar today"+(highs?", "+highs+" high-opportunity":"")+". ";
+  if(open.length) msg += "Pickups open now: "+open.map(e=>e.venue+" ("+duration(e._win.end-now)+" left)").join(", ")+".";
+  else if(soon.length) msg += "First pickups at "+timeOf(soon[0]._win.start)+", "+soon[0].venue+".";
+  else if(!live.length) msg += "All of tonight's windows have passed. Crowds may still be leaving.";
+  return msg + (sets.week.length>list.length?" "+sets.week.length+" in the next 7 days.":"");
+ }
+ if(radarRange==="tomorrow"){
+  if(!list.length) return "Nothing major tomorrow. "+sets.week.length+" events in the next 7 days.";
+  const top = list.find(isHigh)||list[0], w = windowText(top);
+  return plural(list.length,"event")+" tomorrow"+(highs?", "+highs+" high-opportunity":"")+". Biggest: "+top.title+" at "+top.venue+", pickups "+w.time+".";
+ }
+ if(!list.length) return "No major events in the next 7 days yet. The radar re-scans every morning.";
+ const perDay = {};list.forEach(e=>{perDay[e.date]=(perDay[e.date]||0)+1});
+ const [busy,count] = Object.entries(perDay).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0];
+ return plural(list.length,"event")+" in the next 7 days, "+highs+" high-opportunity. Busiest: "+(busy===today?"today":fullDate(busy).split(",")[0])+" with "+count+".";
+}
+function setReadout(text,animate){
+ clearInterval(typeTimer);
+ $("#radarMsgSr").textContent = text;
+ const el = $("#radarMsg");
+ if(!animate || reduceMotion.matches){el.textContent = text;return}
+ let i = 0;el.textContent = "";
+ typeTimer = setInterval(()=>{i += 2;el.textContent = text.slice(0,i);if(i>=text.length)clearInterval(typeTimer)},22);
+}
+
+// Projection: miles from the radar centre, north up
+function project(lat,lng){
+ const r = scopeW/2-4, dx = (lng-R_CENTER.lng)*KM_LNG/KM_MI, dy = (lat-R_CENTER.lat)*KM_LAT/KM_MI;
+ let x = dx/R_MILES*r, y = -dy/R_MILES*r;
+ const d = Math.hypot(x,y), max = r*.95;
+ const off = d>max;
+ if(off){x *= max/d;y *= max/d}
+ return {x:scopeW/2+x, y:scopeW/2+y, off};
+}
+function sizeScope(){
+ const w = Math.round($(".scope-wrap").clientWidth);
+ if(!w) return false;
+ dpr = Math.min(2,window.devicePixelRatio||1);
+ if(w===scopeW && baseLayer) return true;
+ scopeW = w;canvas.width = w*dpr;canvas.height = w*dpr;
+ drawBase();
+ return true;
+}
+function drawBase(){
+ baseLayer = document.createElement("canvas");
+ baseLayer.width = scopeW*dpr;baseLayer.height = scopeW*dpr;
+ const g = baseLayer.getContext("2d");g.scale(dpr,dpr);
+ const c = scopeW/2, r = c-4, mono = getComputedStyle(document.documentElement).getPropertyValue("--mono")||"monospace";
+ const path = pts => {g.beginPath();pts.forEach(([la,ln],i)=>{const p = project(la,ln);i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)})};
+ g.save();
+ g.beginPath();g.arc(c,c,r,0,Math.PI*2);g.fillStyle = "#040706";g.fill();g.clip();
+ // land
+ const projRaw = (la,ln) => {const dx = (ln-R_CENTER.lng)*KM_LNG/KM_MI, dy = (la-R_CENTER.lat)*KM_LAT/KM_MI;return [c+dx/R_MILES*r, c-dy/R_MILES*r]};
+ const rawPath = pts => {g.beginPath();pts.forEach(([la,ln],i)=>{const [x,y] = projRaw(la,ln);i?g.lineTo(x,y):g.moveTo(x,y)})};
+ [LAND,KEY_BISCAYNE].forEach(poly=>{rawPath(poly);g.closePath();g.fillStyle = "rgba(245,185,66,.06)";g.fill();g.strokeStyle = "rgba(245,185,66,.38)";g.lineWidth = 1.1;g.stroke()});
+ // roads
+ g.strokeStyle = "rgba(227,232,228,.10)";g.lineWidth = 1;
+ ROADS.forEach(([,pts])=>{rawPath(pts);g.stroke()});
+ // county line
+ g.setLineDash([4,4]);g.strokeStyle = "rgba(227,232,228,.22)";
+ rawPath([[25.957,-80.80],[25.957,-80.119]]);g.stroke();g.setLineDash([]);
+ g.font = "700 "+Math.max(8,Math.round(scopeW/48))+"px "+mono;g.fillStyle = "rgba(227,232,228,.30)";
+ g.textAlign = "left";
+ let [x,y] = projRaw(25.957,-80.52);g.fillText("BROWARD",x,y-6);g.fillText("MIAMI-DADE",x,y+14);
+ // places
+ g.font = "600 "+Math.max(8,Math.round(scopeW/56))+"px "+mono;g.fillStyle = "rgba(227,232,228,.30)";
+ PLACES.forEach(([name,la,ln])=>{const [px,py] = projRaw(la,ln);g.fillText(name.toUpperCase(),px,py)});
+ [x,y] = projRaw(25.86,-80.02);g.fillStyle = "rgba(127,215,255,.22)";g.fillText("ATLANTIC",x,y);
+ // grid
+ g.strokeStyle = "rgba(245,185,66,.16)";g.lineWidth = 1;
+ for(let m=5;m<=R_MILES;m+=5){g.beginPath();g.arc(c,c,r*m/R_MILES,0,Math.PI*2);g.stroke()}
+ g.beginPath();g.moveTo(c,c-r);g.lineTo(c,c+r);g.moveTo(c-r,c);g.lineTo(c+r,c);g.stroke();
+ g.fillStyle = "rgba(245,185,66,.55)";g.font = "600 "+Math.max(8,Math.round(scopeW/60))+"px "+mono;
+ g.textAlign = "center";
+ const ra = 250*Math.PI/180;
+ for(let m=5;m<R_MILES;m+=5) g.fillText(m+" MI",c+Math.sin(ra)*r*m/R_MILES,c-Math.cos(ra)*r*m/R_MILES-4);
+ g.textAlign = "left";
+ g.restore();
+ // bezel ticks
+ g.strokeStyle = "rgba(245,185,66,.5)";
+ for(let d=0;d<360;d+=5){const a = d*Math.PI/180, len = d%30===0?9:4;g.beginPath();g.moveTo(c+Math.sin(a)*r,c-Math.cos(a)*r);g.lineTo(c+Math.sin(a)*(r-len),c-Math.cos(a)*(r-len));g.lineWidth = d%30===0?1.4:1;g.stroke()}
+ g.beginPath();g.arc(c,c,r,0,Math.PI*2);g.lineWidth = 1.5;g.strokeStyle = "rgba(245,185,66,.6)";g.stroke();
+ g.fillStyle = "rgba(245,185,66,.9)";g.font = "700 "+Math.max(9,Math.round(scopeW/40))+"px "+mono;g.textAlign = "center";g.textBaseline = "middle";
+ [["N",0],["E",90],["S",180],["W",270]].forEach(([t,d])=>{const a = d*Math.PI/180;g.fillText(t,c+Math.sin(a)*(r-20),c-Math.cos(a)*(r-20))});
+}
+const modAngle = a => ((a%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+function blipColor(b){
+ const keys = b.items.map(e=>status(e)?.key);
+ if(keys.includes("open")) return "#4fd08a";
+ if(b.items.every(e=>e.date===today||onToday(e)) && keys.length && keys.every(k=>k==="done")) return "#6c727a";
+ return "#f5b942";
+}
+function drawFrame(t){
+ if(!scopeW || !baseLayer) return;
+ const g = cx2d, c = scopeW/2, r = c-4, still = reduceMotion.matches;
+ g.setTransform(dpr,0,0,dpr,0,0);
+ g.clearRect(0,0,scopeW,scopeW);
+ g.drawImage(baseLayer,0,0,scopeW,scopeW);
+ const elapsed = still ? Math.PI*2 : (t-scanStart)/SWEEP_MS*Math.PI*2;
+ const a = -Math.PI/2 + (still ? Math.PI*0.3 : elapsed);
+ // sweep trail
+ g.save();g.beginPath();g.arc(c,c,r,0,Math.PI*2);g.clip();
+ if(g.createConicGradient){
+  const grad = g.createConicGradient(a-TRAIL,c,c), f = TRAIL/(Math.PI*2);
+  grad.addColorStop(0,"rgba(245,185,66,0)");grad.addColorStop(f*.75,"rgba(245,185,66,.10)");grad.addColorStop(f,"rgba(245,185,66,.30)");grad.addColorStop(Math.min(1,f+.001),"rgba(245,185,66,0)");grad.addColorStop(1,"rgba(245,185,66,0)");
+  g.fillStyle = grad;g.beginPath();g.moveTo(c,c);g.arc(c,c,r,a-TRAIL,a);g.closePath();g.fill();
+ }else{
+  for(let i=0;i<24;i++){g.beginPath();g.moveTo(c,c);g.arc(c,c,r,a-TRAIL*(i+1)/24,a-TRAIL*i/24);g.closePath();g.fillStyle = "rgba(245,185,66,"+(.3*(1-i/24)).toFixed(3)+")";g.fill()}
+ }
+ g.strokeStyle = "rgba(255,221,150,.95)";g.lineWidth = 1.6;g.beginPath();g.moveTo(c,c);g.lineTo(c+Math.cos(a)*r,c+Math.sin(a)*r);g.stroke();
+ g.restore();
+ // blips
+ const mono = getComputedStyle(document.documentElement).getPropertyValue("--mono")||"monospace";
+ let found = 0;
+ blips.forEach(b=>{
+  const p = project(b.lat,b.lng);b.x = p.x;b.y = p.y;
+  const ang = Math.atan2(p.y-c,p.x-c);
+  if(!still && modAngle(ang+Math.PI/2) > elapsed) return;
+  found += b.items.length;
+  const since = still ? 0 : modAngle(a-ang)/(Math.PI*2);
+  const glow = still ? 1 : .4+.6*Math.pow(1-since,1.6);
+  const col = blipColor(b), big = b.items.some(isHigh);
+  g.save();
+  if(col==="#4fd08a" && !still){const ph = (t%1600)/1600;g.beginPath();g.arc(p.x,p.y,6+ph*16,0,Math.PI*2);g.strokeStyle = "rgba(79,208,138,"+(.6*(1-ph)).toFixed(3)+")";g.lineWidth = 1.5;g.stroke()}
+  g.globalAlpha = glow;g.shadowColor = col;g.shadowBlur = 14*glow;g.fillStyle = col;
+  if(p.off){g.beginPath();const ux = (p.x-c)/Math.hypot(p.x-c,p.y-c), uy = (p.y-c)/Math.hypot(p.x-c,p.y-c);g.moveTo(p.x+ux*7,p.y+uy*7);g.lineTo(p.x-uy*5,p.y+ux*5);g.lineTo(p.x+uy*5,p.y-ux*5);g.closePath();g.fill()}
+  else{g.beginPath();g.arc(p.x,p.y,big?5.2:3.8,0,Math.PI*2);g.fill()}
+  g.shadowBlur = 0;
+  g.font = "700 "+Math.max(9,Math.round(scopeW/46))+"px "+mono;g.textBaseline = "middle";
+  const label = shortLabel(b.label||"")+(b.items.length>1?" ×"+b.items.length:"");
+  const left = p.x > c + r*.35;
+  g.textAlign = left ? "right" : "left";
+  g.fillStyle = "rgba(4,7,6,.75)";
+  const tw = g.measureText(label).width;g.fillRect(left?p.x-10-tw-3:p.x+10-3,p.y-7,tw+6,14);
+  g.fillStyle = col;g.fillText(label,left?p.x-10:p.x+10,p.y);
+  g.restore();
+ });
+ // driver position
+ if(me){
+  const p = project(me.lat,me.lng);
+  g.save();g.strokeStyle = "#7fd7ff";g.lineWidth = 1.4;
+  g.beginPath();g.arc(p.x,p.y,7,0,Math.PI*2);g.stroke();
+  g.beginPath();g.moveTo(p.x-12,p.y);g.lineTo(p.x-4,p.y);g.moveTo(p.x+4,p.y);g.lineTo(p.x+12,p.y);g.moveTo(p.x,p.y-12);g.lineTo(p.x,p.y-4);g.moveTo(p.x,p.y+4);g.lineTo(p.x,p.y+12);g.stroke();
+  g.fillStyle = "#7fd7ff";g.font = "700 "+Math.max(9,Math.round(scopeW/46))+"px "+mono;g.textAlign = "left";g.textBaseline = "middle";g.fillText("YOU",p.x+14,p.y-9);
+  g.restore();
+ }
+ // readout while scanning
+ const total = blips.reduce((n,b)=>n+b.items.length,0);
+ if(found!==lastFound){lastFound = found;$("#hudCount").innerHTML = "Contacts <b>"+found+"</b>/"+total}
+ if(!scanDone && elapsed >= Math.PI*2){scanDone = true;setReadout(radarFinal,true)}
+ const clockText = new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date())+" ET";
+ if(clockText!==lastClock){lastClock = clockText;$("#hudClock").textContent = clockText}
+}
+function loop(t){drawFrame(t);rafId = reduceMotion.matches ? 0 : requestAnimationFrame(loop)}
+function startRadar(fresh=true){
+ if(currentView!=="radar" || document.hidden) return;
+ if(!sizeScope()) return;
+ if(fresh){
+  scanStart = performance.now();scanDone = reduceMotion.matches;lastFound = -1;
+  setReadout(events.length ? "Scanning Miami-Dade and Broward…" : "Loading listings…",false);
+  if(scanDone) setReadout(radarFinal,false);
+ }
+ cancelAnimationFrame(rafId);
+ if(reduceMotion.matches){drawFrame(performance.now());clearInterval(startRadar.clock);startRadar.clock = setInterval(()=>drawFrame(performance.now()),1000)}
+ else rafId = requestAnimationFrame(loop);
+}
+function stopRadar(){cancelAnimationFrame(rafId);rafId = 0;clearInterval(startRadar.clock)}
+function renderRadar(){computeRadar();if(currentView==="radar")startRadar(true)}
+canvas.addEventListener("click",ev=>{
+ const rect = canvas.getBoundingClientRect(), x = (ev.clientX-rect.left)*scopeW/rect.width, y = (ev.clientY-rect.top)*scopeW/rect.width;
+ let best = null, bestD = 26;
+ blips.forEach(b=>{if(b.x===undefined)return;const d = Math.hypot(b.x-x,b.y-y);if(d<bestD){bestD = d;best = b}});
+ if(!best) return;
+ if(best.items.length===1){showDetail(best.items[0].id);return}
+ const rows = best.items.map(e=>$('#radarContacts [data-event="'+CSS.escape(e.id)+'"]')).filter(Boolean);
+ rows[0]?.scrollIntoView({behavior:reduceMotion.matches?"auto":"smooth",block:"center"});
+ rows.forEach(r=>{r.classList.add("flash");setTimeout(()=>r.classList.remove("flash"),1800)});
+});
+$$("[data-radar-range]").forEach(b=>b.addEventListener("click",()=>{radarRange = b.dataset.radarRange;renderRadar()}));
+$("#radarLocate").addEventListener("click",e=>{
+ const btn = e.currentTarget;
+ if(me){me = null;btn.setAttribute("aria-pressed","false");btn.textContent = "Show my position";computeRadar();drawFrame(performance.now());return}
+ if(!navigator.geolocation){toast("Location isn't available on this device");return}
+ btn.textContent = "Locating…";
+ navigator.geolocation.getCurrentPosition(pos=>{
+  me = {lat:pos.coords.latitude,lng:pos.coords.longitude};
+  btn.setAttribute("aria-pressed","true");btn.textContent = "Hide my position";
+  computeRadar();drawFrame(performance.now());
+  if(milesBetween(me,R_CENTER)>R_MILES) toast("You're outside the radar's 25-mile range");
+ },()=>{btn.textContent = "Show my position";toast("Couldn't get your location")},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+});
+$("#radarShare").addEventListener("click",async()=>{
+ const sets = radarSets(), url = location.origin+location.pathname+"#radar";
+ const text = "Miami Ride Radar: "+plural(sets.today.length,"event")+" today, "+sets.week.length+" in the next 7 days. Pickup windows and one-tap Waze for drivers.";
+ try{
+  if(navigator.share){await navigator.share({title:"Miami Ride Radar",text,url});return}
+  await navigator.clipboard.writeText(text+" "+url);toast("Link copied");
+ }catch(err){if(err?.name!=="AbortError")toast("Couldn't share")}
+});
+if(window.ResizeObserver) new ResizeObserver(()=>{if(currentView==="radar"&&sizeScope()&&reduceMotion.matches)drawFrame(performance.now())}).observe($(".scope-wrap"));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopRadar();else startRadar(false)});
+
 // ---------- Wiring ----------
 $("#themeToggle").addEventListener("click",()=>{
  const next = document.documentElement.dataset.theme==="dark"?"light":"dark";
@@ -458,6 +790,7 @@ function tick(){
  const day = drivingDay(now);
  if(day!==today){today = day;selectedDate = day;render();return}
  renderToday();
+ if(currentView==="radar") computeRadar();
 }
 setInterval(tick,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
