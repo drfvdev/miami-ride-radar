@@ -82,14 +82,17 @@ function windowText(e){
   return {time, day:startDay!==e.date ? weekday(startDay) : "", text:false};
 }
 function status(e){
-  const w = e._win;
+  const w = e._win, L = e._live;
+  // Live score: a game still going is never "passed", however long it runs
+  if(L && L.state==="in" && (!w || now >= w.start-45*60000)) return {key:"soon", label:"Game on · "+L.detail+" · pickups at the final whistle"};
+  if(L && L.finalAt && w && now >= w.start && now < w.end) return {key:"open", label:"Final · pickup window open · "+duration(w.end-now)+" left"};
   if(!w) return null;
   if(now >= w.end) return {key:"done", label:"Window passed · crowds may still be leaving"};
   if(now >= w.start) return {key:"open", label:"Pickup window open · "+duration(w.end-now)+" left"};
   if(w.start-now < 18*HOUR) return {key:"soon", label:"Pickups start in "+duration(w.start-now)};
   return null;
 }
-const windowLabel = e => /rough/i.test(e.window_type||"") ? "Pickup window · rough estimate" : "Pickup window · estimate";
+const windowLabel = e => e._live?.finalAt ? "Pickup window · from the live final" : /rough/i.test(e.window_type||"") ? "Pickup window · rough estimate" : "Pickup window · estimate";
 const statusLine = e => {const s = status(e);return s ? '<p class="status s-'+s.key+'">'+(s.key==="open"?'<i class="dot" aria-hidden="true"></i>':"")+esc(s.label)+'</p>' : ""};
 
 // ---------- Event helpers ----------
@@ -105,7 +108,10 @@ const onToday = e => active(e,today) || (e.date < today && lastDay(e) >= today);
 const isHigh = e => e.priority === "High";
 // An official end earlier than the start (a 5 AM club close) is the next morning
 const endDay = e => e.end_date && e.end_date!==e.date ? e.end_date : (hhmm(e.end)!==null && hhmm(e.start)!==null && hhmm(e.end) < hhmm(e.start) ? nextDate(e.date,1) : "");
-const endHTML = e => e.end_verified && clock(e.end)
+const endHTML = e => e._live?.state==="in" ? esc(e._live.detail)+'<span class="official">Live</span>'
+  : e._live?.finalAt ? esc(timeOf(e._live.finalAt))+'<span class="official">Live final</span>'
+  : e._live?.state==="post" && e._live.detail ? esc(e._live.detail)+'<span class="official">Live score</span>'
+  : e.end_verified && clock(e.end)
   ? esc(clock(e.end))+(endDay(e) ? " "+esc(weekday(endDay(e))) : "")+'<span class="official">Official</span>'
   : '<span class="unpublished">Not published</span>';
 const endPlain = e => e.end_verified && clock(e.end) ? clock(e.end)+(endDay(e) ? " "+weekday(endDay(e)) : "")+" (official)" : "Not published";
@@ -546,8 +552,8 @@ function computeRadar(){
    +'<span class="t-st st-'+cls+'"><i></i>'+esc(label)+'</span></button></li>';
  }).join("") : '<li class="t-empty">No targets in this range. Try Next 7 days.</li>';
  radarFinal = radarMessage(sets);
- $("#rdrSys").textContent = "Feed "+(agoLabel()||"loading");
- $("#radarSub").textContent = (updatedAt ? "Listings updated "+agoLabel()+" · " : "")+"Miami time · Refreshes on its own";
+ $("#rdrSys").textContent = liveGames ? plural(liveGames,"game")+" live" : "Researched "+(agoLabel()||"…");
+ $("#radarSub").textContent = (updatedAt ? "Listings researched "+agoLabel()+" · " : "")+"Countdowns and game scores live · Miami time";
  if(scanDone) setReadout(radarFinal,false);
  renderLock();
  if(reduceMotion.matches) drawFrame(performance.now());
@@ -828,7 +834,7 @@ function startRadar(fresh=true){
  if(!sizeScope()) return;
  if(fresh){
   scanStart = performance.now();scanDone = reduceMotion.matches;lastFound = -1;
-  setReadout(scanDone ? radarFinal : events.length ? "Scanning Miami-Dade and Broward…" : "Loading listings…",false);
+  setReadout(scanDone ? radarFinal : events.length ? "Plotting today's listings…" : "Loading listings…",false);
  }
  resumeLocate();
  cancelAnimationFrame(rafId);clearInterval(startRadar.clock);
@@ -902,6 +908,57 @@ if(window.ResizeObserver) new ResizeObserver(()=>{if(currentView==="radar"&&size
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopRadar();else startRadar(false)});
 syncRangeButtons();
 
+
+// ---------- Live game status ----------
+// ESPN's public scoreboard (no key, open to browsers). Games at local venues are matched by venue
+// and date; when a game goes final while the app is open, the pickup window restarts from that moment.
+const LIVE_FEEDS = [[/kaseya/i,["basketball/nba"]],[/amerant/i,["hockey/nhl"]],[/hard rock stadium/i,["football/nfl","football/college-football","soccer/fifa.friendly"]],
+ [/loandepot/i,["baseball/mlb"]],[/chase stadium/i,["soccer/usa.1","soccer/concacaf.champions"]],[/watsco/i,["basketball/mens-college-basketball"]],[/fiu|pitbull/i,["football/college-football"]]];
+const FINALS_KEY = "ride-radar-finals";
+let finals = {};try{finals = JSON.parse(localStorage.getItem(FINALS_KEY)||"{}")}catch{}
+const saveFinals = () => {try{localStorage.setItem(FINALS_KEY,JSON.stringify(finals))}catch{}};
+const feedsFor = e => e.category==="Sports" ? (LIVE_FEEDS.find(([re])=>re.test(e.venue||""))||[])[1]||null : null;
+const gameStart = e => hhmm(e.start)!==null ? miamiTime(e.date,hhmm(e.start)) : (e._est ? e._est.start-2.5*HOUR : null);
+let liveGames = 0;
+async function pollLive(){
+ if(document.hidden || !events.length) return;
+ now = Date.now();
+ const due = events.filter(e=>{
+  const f = feedsFor(e), t = gameStart(e);
+  if(!f || t===null || now < t-30*60000 || now > t+9*HOUR) return false;
+  return !(e._live?.finalAt && now > e._live.finalAt+2*HOUR);
+ });
+ if(!due.length){if(liveGames){liveGames = 0;computeRadar()}return}
+ const boards = {};
+ await Promise.all([...new Set(due.flatMap(e=>feedsFor(e).map(f=>f+"|"+e.date)))].map(async k=>{
+  const [f,d] = k.split("|");
+  try{
+   const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(),8000);
+   const r = await fetch("https://site.api.espn.com/apis/site/v2/sports/"+f+"/scoreboard?dates="+d.replace(/-/g,"")+(f.includes("college-football")?"&groups=80":"")+"&limit=200",{signal:ctl.signal,cache:"no-store"});
+   clearTimeout(timer);
+   if(r.ok) boards[k] = (await r.json()).events||[];
+  }catch{}
+ }));
+ let changed = false;liveGames = 0;
+ due.forEach(e=>{
+  const word = (e.venue||"").toLowerCase().split(/\s+/).slice(0,2).join(" ");
+  let game = null;
+  feedsFor(e).forEach(f=>{(boards[f+"|"+e.date]||[]).forEach(ev=>{const v = (ev.competitions?.[0]?.venue?.fullName||"").toLowerCase();if(!game && word && v.includes(word))game = ev})});
+  if(!game) return;
+  const st = game.status?.type||{}, state = st.state, rec = finals[e.id]||(finals[e.id] = {});
+  if(state==="in"){rec.seenIn = Date.now();liveGames++}
+  if(state==="post" && !rec.finalAt && rec.seenIn) rec.finalAt = Date.now()-1000;
+  const live = {state, detail:st.shortDetail||st.detail||"", finalAt:rec.finalAt||null};
+  if(JSON.stringify(live)!==JSON.stringify(e._live)){
+   e._live = live;changed = true;
+   e._win = live.finalAt ? {start:live.finalAt,end:live.finalAt+90*60000} : e._est;
+  }
+ });
+ saveFinals();
+ if(changed){renderToday();renderUpcoming();computeRadar()}
+}
+setInterval(pollLive,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollLive()});
 // ---------- Wiring ----------
 $("#themeToggle").addEventListener("click",()=>{
  const next = document.documentElement.dataset.theme==="dark"?"light":"dark";
@@ -967,9 +1024,9 @@ async function load(){
   const payload = await response.json();
   if(!Array.isArray(payload.events))throw new Error("Invalid events feed");
   now = Date.now();today = drivingDay(now);
-  events = sorted(payload.events.filter(e=>e.date && e.title).map(e=>({...e,_win:parseWindow(e)})).filter(current));
+  events = sorted(payload.events.filter(e=>e.date && e.title).map(e=>{const w = parseWindow(e), old = events.find(x=>x.id===e.id), L = old?._live;return {...e,_win:L?.finalAt?{start:L.finalAt,end:L.finalAt+90*60000}:w,_est:w,_live:L}}).filter(current));
   updatedAt = payload.updated_at||"";
-  buildFilters();render();
+  buildFilters();render();pollLive();
   if(pendingEventId){showDetail(pendingEventId);pendingEventId = ""}
  }catch(err){
   if(!events.length){
