@@ -123,34 +123,46 @@
   <div id="selectedDayEvents"></div>
  </section>
  <section id="radarView" class="view" hidden aria-labelledby="radarHeading">
-  <div class="page-head radar-head">
-   <p class="live-tag"><i aria-hidden="true"></i>Live scan</p>
-   <h1 id="radarHeading">Event radar</h1>
-   <p class="page-sub">Miami-Dade and Broward, from today&#39;s research</p>
-  </div>
-  <div class="radar-panel">
-   <div class="radar-stats" role="group" aria-label="What the radar shows">
+  <div class="rdr">
+   <div class="rdr-top">
+    <h1 id="radarHeading"><i class="rdr-live" aria-hidden="true"></i>Event radar</h1>
+    <span class="rdr-sys" id="rdrSys">Feed loading</span>
+   </div>
+   <div class="rdr-seg" role="group" aria-label="What the radar shows">
     <button type="button" data-radar-range="today" aria-pressed="true"><span class="n" id="rCountToday">–</span><span class="l">Today</span></button>
     <button type="button" data-radar-range="tomorrow" aria-pressed="false"><span class="n" id="rCountTomorrow">–</span><span class="l">Tomorrow</span></button>
-    <button type="button" data-radar-range="week" aria-pressed="false"><span class="n" id="rCountWeek">–</span><span class="l">Next 7 days</span></button>
+    <button type="button" data-radar-range="week" aria-pressed="false"><span class="n" id="rCountWeek">–</span><span class="l">7 days</span></button>
    </div>
    <div class="scope-wrap">
-    <canvas id="radarCanvas" role="img" aria-label="Radar map of Miami-Dade and Broward with event locations. The list below has the same events."></canvas>
-    <div class="hud hud-tl" aria-hidden="true">Scan <b id="hudRange">Today</b></div>
+    <canvas id="radarCanvas" role="img" aria-label="Radar map of Miami-Dade and Broward with event locations. The target list below has the same events."></canvas>
+    <div class="hud hud-tl" aria-hidden="true">SWP <b id="hudBrg">000°</b></div>
     <div class="hud hud-tr" id="hudClock" aria-hidden="true"></div>
-    <div class="hud hud-bl" aria-hidden="true">Range 25 mi</div>
+    <div class="hud hud-bl" aria-hidden="true">Miami-Dade · Broward</div>
     <div class="hud hud-br" id="hudCount" aria-hidden="true"></div>
    </div>
+   <div class="rdr-ctl">
+    <button id="radarLocate" type="button" class="ctl-btn" aria-pressed="false" data-state="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg><span id="locLabel">Locate me</span></button>
+    <div class="ctl-range" role="group" aria-label="Radar range in miles">
+     <button type="button" data-mi="10" aria-pressed="false">10</button><button type="button" data-mi="25" aria-pressed="true">25</button><button type="button" data-mi="40" aria-pressed="false">40</button><span>mi</span>
+    </div>
+   </div>
+   <div id="locHelp" class="loc-help" hidden>
+    <div class="lh-head"><p class="lh-t">Location is off for this site</p><button id="locHelpClose" type="button" class="lk-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p>On iPhone, this lets only Ride Radar see where you are. Every other website still has to ask first.</p>
+    <ol>
+     <li><b>Settings › Privacy &amp; Security › Location Services</b>: make sure it&#39;s on.</li>
+     <li>In that list, tap <b>Safari Websites</b>, choose <b>While Using the App</b>, and turn on <b>Precise Location</b>.</li>
+     <li>Back here, tap <b>Locate me</b>. When iPhone asks about drfvdev.github.io, tap <b>Allow</b>.</li>
+    </ol>
+    <p class="lh-n">If you tapped Don&#39;t Allow before, open the site in Safari, tap the page menu (left of the address), <b>Website Settings › Location › Allow</b>, then reopen the app.</p>
+   </div>
+   <div id="lockCard" class="lock-card" hidden></div>
    <div class="readout">
     <p><span class="who">RADAR ›</span> <span id="radarMsg" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span><span id="radarMsgSr" class="sr-only" aria-live="polite"></span></p>
     <p class="readout-sub" id="radarSub"></p>
    </div>
-   <div class="radar-tools">
-    <button id="radarLocate" type="button" class="btn btn-sm hud-btn" aria-pressed="false">Show my position</button>
-    <button id="radarShare" type="button" class="btn btn-sm hud-btn">Share radar</button>
-   </div>
-   <div class="contacts-h"><span>Contacts</span><span id="contactsCount"></span></div>
-   <ol id="radarContacts" class="contacts"></ol>
+   <div class="tgt-h"><span>Targets</span><span id="contactsCount"></span></div>
+   <ol id="radarContacts" class="tgts"></ol>
   </div>
  </section>
 </main>

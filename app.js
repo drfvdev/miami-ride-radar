@@ -419,7 +419,7 @@ setInterval(syncTheme,4000);
 
 // ---------- Radar ----------
 // A working radar: every blip is a real listing from events.json, placed at its venue.
-const R_CENTER = {lat:25.90, lng:-80.235}, R_MILES = 25, SWEEP_MS = 4200, TRAIL = Math.PI*0.42;
+const R_CENTER = {lat:25.90, lng:-80.235}, R_MILES = 25, SWEEP_MS = 4800, TRAIL = Math.PI/3;
 const KM_LAT = 111.0, KM_LNG = 111.32*Math.cos(25.9*Math.PI/180), KM_MI = 1.609;
 // [match text in venue/address, lat, lng, short label]
 const VENUE_COORDS = [
@@ -465,9 +465,15 @@ const ROADS = [
 const PLACES = [["Fort Lauderdale",26.135,-80.175],["Hollywood",26.011,-80.180],["Sunrise",26.172,-80.300],["Pembroke Pines",26.040,-80.400],["Miami Gardens",25.915,-80.300],["Hialeah",25.857,-80.290],["Doral",25.820,-80.360],["Downtown",25.760,-80.232],["Miami Beach",25.805,-80.108],["Coral Gables",25.715,-80.280],["Kendall",25.670,-80.360],["Aventura",25.975,-80.150]];
 
 const reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : {matches:false};
-let radarRange = "today", radarItems = [], blips = [], me = null, scanStart = 0, scanDone = false, rafId = 0, typeTimer = 0;
-let scopeW = 0, dpr = 1, baseLayer = null, lastClock = "", lastFound = -1, radarFinal = "";
-const canvas = $("#radarCanvas"), cx2d = canvas.getContext("2d");
+const C_ACC = "#f5b942", C_LIVE = "#4fd08a", C_YOU = "#7fd7ff", C_DIM = "#737a80";
+const LOC_KEY = "ride-radar-locate";
+let radarRange = "today", radarItems = [], blips = [], selectedKey = "", lockAt = 0;
+const view = {lat:R_CENTER.lat, lng:R_CENTER.lng, mi:R_MILES};
+let me = null, watchId = null;
+let scanStart = 0, scanDone = false, rafId = 0, typeTimer = 0, radarFinal = "", lastFound = -1, lastClock = "", lastBrg = "";
+let W = 0, CX = 0, RR = 0, BZ = 22, dpr = 1, baseLayer = null;
+const canvas = $("#radarCanvas"), g2 = canvas.getContext("2d");
+const MONO = () => getComputedStyle(document.documentElement).getPropertyValue("--mono").trim()||"monospace";
 
 function coordsOf(e){
  if(typeof e.lat==="number" && typeof e.lng==="number") return {lat:e.lat,lng:e.lng,label:e.venue||""};
@@ -477,8 +483,15 @@ function coordsOf(e){
  return a ? {lat:a[0],lng:a[1],label:e.venue||e.area} : null;
 }
 const milesBetween = (a,b) => Math.hypot((a.lat-b.lat)*KM_LAT,(a.lng-b.lng)*KM_LNG)/KM_MI;
-const compass = (from,to) => ["N","NE","E","SE","S","SW","W","NW"][Math.round(((Math.atan2((to.lng-from.lng)*KM_LNG,(to.lat-from.lat)*KM_LAT)*180/Math.PI)+360)%360/45)%8];
+const bearingDeg = (from,to) => ((Math.atan2((to.lng-from.lng)*KM_LNG,(to.lat-from.lat)*KM_LAT)*180/Math.PI)+360)%360;
+const compass = (from,to) => ["N","NE","E","SE","S","SW","W","NW"][Math.round(bearingDeg(from,to)/45)%8];
+const fmtMi = d => (d<10 ? d.toFixed(1) : Math.round(d))+" mi";
 const shortLabel = s => s.length>18 ? s.slice(0,17)+"…" : s;
+function agoLabel(){
+ const t = Date.parse(updatedAt);if(isNaN(t))return "";
+ const m = Math.max(0,Math.round((Date.now()-t)/60000));
+ return m<1 ? "just now" : m<60 ? m+" min ago" : m<1440 ? Math.floor(m/60)+"h "+(m%60?String(m%60).padStart(2,"0")+"m ":"")+"ago" : shortDate(miamiDate(t))+" "+timeOf(t);
+}
 
 function radarSets(){
  const tomorrow = nextDate(today,1), weekEnd = nextDate(today,6);
@@ -488,15 +501,17 @@ function radarSets(){
   week: sorted(events.filter(e=>onToday(e) || (e.date<=weekEnd && (e.date_end||e.date)>=today)))
  };
 }
-function chip(e){
+function shortStatus(e){
  const s = status(e);
- if(radarRange==="today" || (s && s.key==="open")){
-  if(s?.key==="open") return ["s-open","Open · "+duration(e._win.end-now)];
-  if(s?.key==="soon") return ["s-soon","In "+duration(e._win.start-now)];
-  if(s?.key==="done") return ["s-done","Passed"];
- }
- return ["s-later", e.date===today ? "Today" : relativeDay(e.date)];
+ if(s?.key==="open") return ["open","Open · "+duration(e._win.end-now)+" left"];
+ if(s?.key==="soon") return ["soon","In "+duration(e._win.start-now)];
+ if(s?.key==="done") return ["done","Passed"];
+ return ["later",(e.date===today?"Today":weekday(e.date))+(e._win?" "+timeOf(e._win.start):"")];
 }
+const RANK = {open:0,soon:1,later:2,done:3};
+const leadOf = items => [...items].sort((a,b)=>RANK[shortStatus(a)[0]]-RANK[shortStatus(b)[0]])[0];
+const origin = () => me && milesBetween(me,R_CENTER)<=60 ? me : null;
+
 function computeRadar(){
  if(!events.length) return;
  const sets = radarSets();
@@ -506,53 +521,50 @@ function computeRadar(){
  const openNow = sets.today.filter(e=>status(e)?.key==="open").length;
  $("#teaserText").textContent = (openNow ? openNow+" open now · " : "")+sets.today.length+" today · "+sets.week.length+" this week";
  $$("[data-radar-range]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.radarRange===radarRange));
- $("#hudRange").textContent = {today:"Today",tomorrow:"Tomorrow",week:"7 days"}[radarRange];
  radarItems = sets[radarRange];
- // One blip per venue
  const groups = new Map();
  radarItems.forEach((e,i)=>{
   e._n = i+1;
   const c = coordsOf(e);if(!c)return;
   const key = c.lat.toFixed(3)+","+c.lng.toFixed(3);
-  if(!groups.has(key)) groups.set(key,{lat:c.lat,lng:c.lng,label:c.label,items:[]});
+  if(!groups.has(key)) groups.set(key,{key,lat:c.lat,lng:c.lng,label:c.label,items:[]});
   groups.get(key).items.push(e);
  });
  blips = [...groups.values()];
- // Contacts
- $("#contactsCount").textContent = plural(radarItems.length,"contact");
+ blips.forEach(b=>{b.lead = leadOf(b.items);b.n = Math.min(...b.items.map(e=>e._n))});
+ if(selectedKey && !blips.some(b=>b.key===selectedKey)) selectedKey = "";
+ const o = origin();
+ $("#contactsCount").textContent = plural(radarItems.length,"target");
  $("#radarContacts").innerHTML = radarItems.length ? radarItems.map(e=>{
-  const [cls,label] = chip(e), w = windowText(e), c = coordsOf(e);
-  const where = me && c ? Math.round(milesBetween(me,c))+" mi "+compass(me,c) : (e.area||"");
-  const day = radarRange==="today" ? "" : relativeDay(e.date)+" · ";
-  return '<li><button type="button" class="contact'+(cls==="s-done"?" is-done":"")+'" data-event="'+esc(e.id)+'">'
-   +'<span class="c-id">'+String(e._n).padStart(2,"0")+'</span>'
-   +'<span class="c-main"><span class="c-title">'+esc(e.title)+'</span><span class="c-meta">'+esc(day+(e.venue||"")+(where?" · "+where:""))+'</span></span>'
-   +'<span class="c-side"><span class="c-win">'+esc(w.time+(w.day?" "+w.day:""))+'</span><span class="c-st '+cls+'">'+esc(label)+'</span></span>'
-   +'</button></li>';
- }).join("") : '<li class="empty-c">No contacts in this range. Try Next 7 days.</li>';
+  const [cls,label] = shortStatus(e), w = windowText(e), c = coordsOf(e);
+  const key = c ? c.lat.toFixed(3)+","+c.lng.toFixed(3) : "";
+  const dist = o && c ? fmtMi(milesBetween(o,c))+" "+compass(o,c) : (e.area||"");
+  const meta = [radarRange==="today"?"":relativeDay(e.date), e.venue, w.time+(w.day?" "+w.day:""), dist].filter(Boolean).join(" · ");
+  return '<li><button type="button" class="tgt'+(cls==="done"?" is-done":"")+(key&&key===selectedKey?" is-sel":"")+'" '+(key?'data-target="'+esc(key)+'"':'data-event="'+esc(e.id)+'"')+'>'
+   +'<span class="t-id">'+String(e._n).padStart(2,"0")+'</span>'
+   +'<span class="t-main"><span class="t-title">'+esc(e.title)+'</span><span class="t-meta">'+esc(meta)+'</span></span>'
+   +'<span class="t-st st-'+cls+'"><i></i>'+esc(label)+'</span></button></li>';
+ }).join("") : '<li class="t-empty">No targets in this range. Try Next 7 days.</li>';
  radarFinal = radarMessage(sets);
- $("#radarSub").textContent = (updatedAt ? "Feed updated "+updatedLabel()+" · " : "")+"Times are Miami time";
+ $("#rdrSys").textContent = "Feed "+(agoLabel()||"loading");
+ $("#radarSub").textContent = (updatedAt ? "Listings updated "+agoLabel()+" · " : "")+"Miami time · Refreshes on its own";
  if(scanDone) setReadout(radarFinal,false);
+ renderLock();
  if(reduceMotion.matches) drawFrame(performance.now());
-}
-function updatedLabel(){
- const t = Date.parse(updatedAt);if(isNaN(t))return "";
- const d = miamiDate(t);
- return (d===miamiDate(now)?"today":d===nextDate(miamiDate(now),-1)?"yesterday":shortDate(d))+" "+timeOf(t);
 }
 function radarMessage(sets){
  const list = radarItems, highs = list.filter(isHigh).length;
  if(radarRange==="today"){
   if(!list.length){
    const next = sorted(events.filter(e=>e.date>today))[0];
-   return "Quiet tonight. No major events on the radar."+(next?" Next contact: "+next.title+", "+(next.date===nextDate(today,1)?"tomorrow":fullDate(next.date).split(",")[0])+" at "+next.venue+".":"");
+   return "Quiet tonight. No major events on the radar."+(next?" Next target: "+next.title+", "+(next.date===nextDate(today,1)?"tomorrow":fullDate(next.date).split(",")[0])+" at "+next.venue+".":"");
   }
   const open = list.filter(e=>status(e)?.key==="open"), soon = list.filter(e=>status(e)?.key==="soon"), live = list.filter(e=>status(e)?.key!=="done");
   let msg = plural(list.length,"event")+" on the radar today"+(highs?", "+highs+" high-opportunity":"")+". ";
   if(open.length) msg += "Pickups open now: "+open.map(e=>e.venue+" ("+duration(e._win.end-now)+" left)").join(", ")+".";
   else if(soon.length) msg += "First pickups at "+timeOf(soon[0]._win.start)+", "+soon[0].venue+".";
   else if(!live.length) msg += "All of tonight's windows have passed. Crowds may still be leaving.";
-  return msg + (sets.week.length>list.length?" "+sets.week.length+" in the next 7 days.":"");
+  return msg;
  }
  if(radarRange==="tomorrow"){
   if(!list.length) return "Nothing major tomorrow. "+sets.week.length+" events in the next 7 days.";
@@ -562,7 +574,7 @@ function radarMessage(sets){
  if(!list.length) return "No major events in the next 7 days yet. The radar re-scans every morning.";
  const perDay = {};list.forEach(e=>{perDay[e.date]=(perDay[e.date]||0)+1});
  const [busy,count] = Object.entries(perDay).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0];
- return plural(list.length,"event")+" in the next 7 days, "+highs+" high-opportunity. Busiest: "+(busy===today?"today":fullDate(busy).split(",")[0])+" with "+count+".";
+ return plural(list.length,"event")+" in the next 7 days, "+highs+" high-opportunity. Busiest: "+(busy===today?"tonight":fullDate(busy).split(",")[0])+" with "+count+".";
 }
 function setReadout(text,animate){
  clearInterval(typeTimer);
@@ -570,134 +582,243 @@ function setReadout(text,animate){
  const el = $("#radarMsg");
  if(!animate || reduceMotion.matches){el.textContent = text;return}
  let i = 0;el.textContent = "";
- typeTimer = setInterval(()=>{i += 2;el.textContent = text.slice(0,i);if(i>=text.length)clearInterval(typeTimer)},22);
+ typeTimer = setInterval(()=>{i += 2;el.textContent = text.slice(0,i);if(i>=text.length)clearInterval(typeTimer)},20);
 }
 
-// Projection: miles from the radar centre, north up
-function project(lat,lng){
- const r = scopeW/2-4, dx = (lng-R_CENTER.lng)*KM_LNG/KM_MI, dy = (lat-R_CENTER.lat)*KM_LAT/KM_MI;
- let x = dx/R_MILES*r, y = -dy/R_MILES*r;
- const d = Math.hypot(x,y), max = r*.95;
- const off = d>max;
- if(off){x *= max/d;y *= max/d}
- return {x:scopeW/2+x, y:scopeW/2+y, off};
+// ----- Target lock card -----
+function renderLock(){
+ const card = $("#lockCard"), b = blips.find(x=>x.key===selectedKey);
+ $$("#radarContacts .tgt").forEach(r=>r.classList.toggle("is-sel",!!b && r.dataset.target===b.key));
+ if(!b){card.hidden = true;card.innerHTML = "";return}
+ const o = origin(), where = o ? fmtMi(milesBetween(o,b))+" "+compass(o,b)+" of you" : (b.lead.area||"");
+ card.innerHTML = '<div class="lk-head"><span class="lk-tag">TGT '+String(b.n).padStart(2,"0")+'</span><span class="lk-where">'+esc(b.label)+(where?' · '+esc(where):'')+'</span>'
+  +'<button type="button" class="lk-x" id="lockClose" aria-label="Clear target"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'
+  +b.items.map(e=>{const [cls,label] = shortStatus(e), w = windowText(e);
+   return '<button type="button" class="lk-item" data-event="'+esc(e.id)+'"><span class="lk-title">'+esc(e.title)+'</span>'
+    +'<span class="lk-row"><span class="lk-win">'+esc(w.time+(w.day?" "+w.day:""))+'</span><span class="t-st st-'+cls+'"><i></i>'+esc(label)+'</span><span class="lk-more">Details</span></span></button>'}).join("")
+  +'<div class="actions lk-nav">'+navButtons(b.lead)+'</div>';
+ card.hidden = false;
+}
+function selectTarget(key,{scroll=false}={}){
+ selectedKey = key;lockAt = performance.now();
+ renderLock();
+ if(scroll) $(".scope-wrap").scrollIntoView({behavior:reduceMotion.matches?"auto":"smooth",block:"center"});
+ if(reduceMotion.matches) drawFrame(performance.now());
+}
+
+// ----- Projection: miles from the view centre, north up -----
+const toXY = (lat,lng) => [CX+((lng-view.lng)*KM_LNG/KM_MI)/view.mi*RR, CX-((lat-view.lat)*KM_LAT/KM_MI)/view.mi*RR];
+const toLL = (x,y) => [view.lat-((y-CX)/RR*view.mi)*KM_MI/KM_LAT, view.lng+((x-CX)/RR*view.mi)*KM_MI/KM_LNG];
+function inPoly(lat,lng,poly){
+ let inside = false;
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const [yi,xi] = poly[i], [yj,xj] = poly[j];
+  if((yi>lat)!==(yj>lat) && lng < (xj-xi)*(lat-yi)/(yj-yi)+xi) inside = !inside;
+ }
+ return inside;
 }
 function sizeScope(){
  const w = Math.round($(".scope-wrap").clientWidth);
  if(!w) return false;
- dpr = Math.min(2,window.devicePixelRatio||1);
- if(w===scopeW && baseLayer) return true;
- scopeW = w;canvas.width = w*dpr;canvas.height = w*dpr;
+ const d = Math.min(2,window.devicePixelRatio||1);
+ if(w===W && d===dpr && baseLayer) return true;
+ W = w;dpr = d;BZ = W<380 ? 20 : 24;CX = W/2;RR = CX-BZ;
+ canvas.width = W*dpr;canvas.height = W*dpr;
  drawBase();
  return true;
 }
+const ringSet = mi => mi<=10 ? [2,4,6,8] : mi<=25 ? [5,10,15,20] : [10,20,30];
 function drawBase(){
+ if(!W) return;
  baseLayer = document.createElement("canvas");
- baseLayer.width = scopeW*dpr;baseLayer.height = scopeW*dpr;
- const g = baseLayer.getContext("2d");g.scale(dpr,dpr);
- const c = scopeW/2, r = c-4, mono = getComputedStyle(document.documentElement).getPropertyValue("--mono")||"monospace";
- const path = pts => {g.beginPath();pts.forEach(([la,ln],i)=>{const p = project(la,ln);i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)})};
- g.save();
- g.beginPath();g.arc(c,c,r,0,Math.PI*2);g.fillStyle = "#040706";g.fill();g.clip();
- // land
- const projRaw = (la,ln) => {const dx = (ln-R_CENTER.lng)*KM_LNG/KM_MI, dy = (la-R_CENTER.lat)*KM_LAT/KM_MI;return [c+dx/R_MILES*r, c-dy/R_MILES*r]};
- const rawPath = pts => {g.beginPath();pts.forEach(([la,ln],i)=>{const [x,y] = projRaw(la,ln);i?g.lineTo(x,y):g.moveTo(x,y)})};
- [LAND,KEY_BISCAYNE].forEach(poly=>{rawPath(poly);g.closePath();g.fillStyle = "rgba(245,185,66,.06)";g.fill();g.strokeStyle = "rgba(245,185,66,.38)";g.lineWidth = 1.1;g.stroke()});
- // roads
- g.strokeStyle = "rgba(227,232,228,.10)";g.lineWidth = 1;
- ROADS.forEach(([,pts])=>{rawPath(pts);g.stroke()});
+ baseLayer.width = W*dpr;baseLayer.height = W*dpr;
+ const g = baseLayer.getContext("2d"), mono = MONO();
+ g.scale(dpr,dpr);
+ const path = pts => {g.beginPath();pts.forEach(([la,ln],i)=>{const [x,y] = toXY(la,ln);i?g.lineTo(x,y):g.moveTo(x,y)})};
+ const bg = g.createRadialGradient(CX,CX,0,CX,CX,RR);
+ bg.addColorStop(0,"#0c110f");bg.addColorStop(1,"#040605");
+ g.beginPath();g.arc(CX,CX,RR,0,Math.PI*2);g.fillStyle = bg;g.fill();
+ g.save();g.clip();
+ // Land as a dot matrix, anchored to the map so it doesn't swim when the view moves
+ const step = Math.max(4.4,W/88), dotMi = step/RR*view.mi;
+ const latStep = dotMi*KM_MI/KM_LAT, lngStep = dotMi*KM_MI/KM_LNG;
+ const [latTop,lngLeft] = toLL(CX-RR,CX-RR), [latBot,lngRight] = toLL(CX+RR,CX+RR);
+ g.fillStyle = "rgba(245,185,66,.34)";
+ for(let la=Math.ceil(latBot/latStep)*latStep; la<=latTop; la+=latStep){
+  for(let ln=Math.ceil(lngLeft/lngStep)*lngStep; ln<=lngRight; ln+=lngStep){
+   const [x,y] = toXY(la,ln);
+   if((x-CX)**2+(y-CX)**2 > RR*RR) continue;
+   if(inPoly(la,ln,LAND)||inPoly(la,ln,KEY_BISCAYNE)) g.fillRect(x-.65,y-.65,1.3,1.3);
+  }
+ }
+ // coastline
+ [LAND,KEY_BISCAYNE].forEach(p=>{path(p);g.closePath();g.strokeStyle = "rgba(245,185,66,.5)";g.lineWidth = 1;g.stroke()});
+ // highways
+ g.strokeStyle = "rgba(227,232,228,.14)";g.lineWidth = 1;
+ ROADS.forEach(([,pts])=>{path(pts);g.stroke()});
  // county line
- g.setLineDash([4,4]);g.strokeStyle = "rgba(227,232,228,.22)";
- rawPath([[25.957,-80.80],[25.957,-80.119]]);g.stroke();g.setLineDash([]);
- g.font = "700 "+Math.max(8,Math.round(scopeW/48))+"px "+mono;g.fillStyle = "rgba(227,232,228,.30)";
- g.textAlign = "left";
- let [x,y] = projRaw(25.957,-80.52);g.fillText("BROWARD",x,y-6);g.fillText("MIAMI-DADE",x,y+14);
- // places
- g.font = "600 "+Math.max(8,Math.round(scopeW/56))+"px "+mono;g.fillStyle = "rgba(227,232,228,.30)";
- PLACES.forEach(([name,la,ln])=>{const [px,py] = projRaw(la,ln);g.fillText(name.toUpperCase(),px,py)});
- [x,y] = projRaw(25.86,-80.02);g.fillStyle = "rgba(127,215,255,.22)";g.fillText("ATLANTIC",x,y);
- // grid
- g.strokeStyle = "rgba(245,185,66,.16)";g.lineWidth = 1;
- for(let m=5;m<=R_MILES;m+=5){g.beginPath();g.arc(c,c,r*m/R_MILES,0,Math.PI*2);g.stroke()}
- g.beginPath();g.moveTo(c,c-r);g.lineTo(c,c+r);g.moveTo(c-r,c);g.lineTo(c+r,c);g.stroke();
- g.fillStyle = "rgba(245,185,66,.55)";g.font = "600 "+Math.max(8,Math.round(scopeW/60))+"px "+mono;
- g.textAlign = "center";
- const ra = 250*Math.PI/180;
- for(let m=5;m<R_MILES;m+=5) g.fillText(m+" MI",c+Math.sin(ra)*r*m/R_MILES,c-Math.cos(ra)*r*m/R_MILES-4);
- g.textAlign = "left";
+ g.setLineDash([3,5]);g.strokeStyle = "rgba(227,232,228,.28)";
+ path([[25.957,-80.9],[25.957,-80.119]]);g.stroke();g.setLineDash([]);
+ const fs = n => Math.max(8,Math.round(W/n));
+ g.font = "700 "+fs(52)+"px "+mono;g.fillStyle = "rgba(227,232,228,.34)";g.textAlign = "left";
+ const [cx0,cy0] = toXY(25.957,-80.56);
+ g.fillText("BROWARD",cx0,cy0-6);g.fillText("MIAMI-DADE",cx0,cy0+fs(52)+5);
+ g.font = "600 "+fs(60)+"px "+mono;g.fillStyle = "rgba(227,232,228,.36)";
+ PLACES.forEach(([name,la,ln])=>{const [x,y] = toXY(la,ln);g.fillText(name.toUpperCase(),x,y)});
+ const [ax,ay] = toXY(25.86,-80.02);g.fillStyle = "rgba(127,215,255,.30)";g.fillText("ATLANTIC",ax,ay);
+ // range rings, spokes, crosshair
+ g.strokeStyle = "rgba(245,185,66,.14)";
+ ringSet(view.mi).forEach(m=>{g.beginPath();g.arc(CX,CX,RR*m/view.mi,0,Math.PI*2);g.stroke()});
+ g.strokeStyle = "rgba(245,185,66,.07)";
+ for(let d=0;d<180;d+=30){const a = d*Math.PI/180;g.beginPath();g.moveTo(CX-Math.sin(a)*RR,CX+Math.cos(a)*RR);g.lineTo(CX+Math.sin(a)*RR,CX-Math.cos(a)*RR);g.stroke()}
+ g.fillStyle = "rgba(245,185,66,.7)";g.font = "600 "+fs(62)+"px "+mono;g.textAlign = "center";
+ const ra = 232*Math.PI/180;
+ ringSet(view.mi).forEach(m=>g.fillText(m+" MI",CX+Math.sin(ra)*RR*m/view.mi,CX-Math.cos(ra)*RR*m/view.mi));
  g.restore();
- // bezel ticks
- g.strokeStyle = "rgba(245,185,66,.5)";
- for(let d=0;d<360;d+=5){const a = d*Math.PI/180, len = d%30===0?9:4;g.beginPath();g.moveTo(c+Math.sin(a)*r,c-Math.cos(a)*r);g.lineTo(c+Math.sin(a)*(r-len),c-Math.cos(a)*(r-len));g.lineWidth = d%30===0?1.4:1;g.stroke()}
- g.beginPath();g.arc(c,c,r,0,Math.PI*2);g.lineWidth = 1.5;g.strokeStyle = "rgba(245,185,66,.6)";g.stroke();
- g.fillStyle = "rgba(245,185,66,.9)";g.font = "700 "+Math.max(9,Math.round(scopeW/40))+"px "+mono;g.textAlign = "center";g.textBaseline = "middle";
- [["N",0],["E",90],["S",180],["W",270]].forEach(([t,d])=>{const a = d*Math.PI/180;g.fillText(t,c+Math.sin(a)*(r-20),c-Math.cos(a)*(r-20))});
+ // bezel
+ g.beginPath();g.arc(CX,CX,RR,0,Math.PI*2);g.strokeStyle = "rgba(245,185,66,.6)";g.lineWidth = 1.2;g.stroke();
+ g.beginPath();g.arc(CX,CX,CX-1.5,0,Math.PI*2);g.strokeStyle = "rgba(245,185,66,.16)";g.lineWidth = 1;g.stroke();
+ for(let d=0;d<360;d+=2){
+  const a = d*Math.PI/180, len = d%30===0 ? 7 : d%10===0 ? 4.5 : 2.2;
+  g.beginPath();g.moveTo(CX+Math.sin(a)*RR,CX-Math.cos(a)*RR);g.lineTo(CX+Math.sin(a)*(RR+len),CX-Math.cos(a)*(RR+len));
+  g.strokeStyle = d%30===0 ? "rgba(245,185,66,.8)" : "rgba(245,185,66,.38)";g.lineWidth = 1;g.stroke();
+ }
+ g.textBaseline = "middle";
+ for(let d=0;d<360;d+=30){
+  const a = d*Math.PI/180, card = {0:"N",90:"E",180:"S",270:"W"}[d];
+  g.font = (card?"700 ":"600 ")+fs(card?44:58)+"px "+mono;
+  g.fillStyle = card ? C_ACC : "rgba(245,185,66,.55)";
+  g.fillText(card||String(d).padStart(3,"0"),CX+Math.sin(a)*(RR+BZ*.62),CX-Math.cos(a)*(RR+BZ*.62));
+ }
 }
-const modAngle = a => ((a%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+
+const modA = a => ((a%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
 function blipColor(b){
- const keys = b.items.map(e=>status(e)?.key);
- if(keys.includes("open")) return "#4fd08a";
- if(b.items.every(e=>e.date===today||onToday(e)) && keys.length && keys.every(k=>k==="done")) return "#6c727a";
- return "#f5b942";
+ const k = shortStatus(b.lead)[0];
+ return k==="open" ? C_LIVE : k==="done" ? C_DIM : C_ACC;
+}
+function brackets(g,x,y,s,len){
+ [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy])=>{
+  g.beginPath();g.moveTo(x+sx*s,y+sy*(s-len));g.lineTo(x+sx*s,y+sy*s);g.lineTo(x+sx*(s-len),y+sy*s);g.stroke();
+ });
 }
 function drawFrame(t){
- if(!scopeW || !baseLayer) return;
- const g = cx2d, c = scopeW/2, r = c-4, still = reduceMotion.matches;
+ if(!W || !baseLayer) return;
+ const g = g2, still = reduceMotion.matches, mono = MONO(), fs = n => Math.max(8.5,Math.round(W/n));
  g.setTransform(dpr,0,0,dpr,0,0);
- g.clearRect(0,0,scopeW,scopeW);
- g.drawImage(baseLayer,0,0,scopeW,scopeW);
+ g.clearRect(0,0,W,W);
+ g.drawImage(baseLayer,0,0,W,W);
  const elapsed = still ? Math.PI*2 : (t-scanStart)/SWEEP_MS*Math.PI*2;
- const a = -Math.PI/2 + (still ? Math.PI*0.3 : elapsed);
- // sweep trail
- g.save();g.beginPath();g.arc(c,c,r,0,Math.PI*2);g.clip();
+ const a = -Math.PI/2 + (still ? Math.PI*.3 : elapsed);
+ // sweep
+ g.save();g.beginPath();g.arc(CX,CX,RR,0,Math.PI*2);g.clip();
  if(g.createConicGradient){
-  const grad = g.createConicGradient(a-TRAIL,c,c), f = TRAIL/(Math.PI*2);
-  grad.addColorStop(0,"rgba(245,185,66,0)");grad.addColorStop(f*.75,"rgba(245,185,66,.10)");grad.addColorStop(f,"rgba(245,185,66,.30)");grad.addColorStop(Math.min(1,f+.001),"rgba(245,185,66,0)");grad.addColorStop(1,"rgba(245,185,66,0)");
-  g.fillStyle = grad;g.beginPath();g.moveTo(c,c);g.arc(c,c,r,a-TRAIL,a);g.closePath();g.fill();
+  const grad = g.createConicGradient(a-TRAIL,CX,CX), f = TRAIL/(Math.PI*2);
+  grad.addColorStop(0,"rgba(245,185,66,0)");grad.addColorStop(f*.7,"rgba(245,185,66,.06)");grad.addColorStop(f,"rgba(245,185,66,.26)");grad.addColorStop(Math.min(1,f+.0005),"rgba(245,185,66,0)");grad.addColorStop(1,"rgba(245,185,66,0)");
+  g.fillStyle = grad;g.beginPath();g.moveTo(CX,CX);g.arc(CX,CX,RR,a-TRAIL,a);g.closePath();g.fill();
  }else{
-  for(let i=0;i<24;i++){g.beginPath();g.moveTo(c,c);g.arc(c,c,r,a-TRAIL*(i+1)/24,a-TRAIL*i/24);g.closePath();g.fillStyle = "rgba(245,185,66,"+(.3*(1-i/24)).toFixed(3)+")";g.fill()}
+  for(let i=0;i<24;i++){g.beginPath();g.moveTo(CX,CX);g.arc(CX,CX,RR,a-TRAIL*(i+1)/24,a-TRAIL*i/24);g.closePath();g.fillStyle = "rgba(245,185,66,"+(.26*(1-i/24)).toFixed(3)+")";g.fill()}
  }
- g.strokeStyle = "rgba(255,221,150,.95)";g.lineWidth = 1.6;g.beginPath();g.moveTo(c,c);g.lineTo(c+Math.cos(a)*r,c+Math.sin(a)*r);g.stroke();
+ const lg = g.createLinearGradient(CX,CX,CX+Math.cos(a)*RR,CX+Math.sin(a)*RR);
+ lg.addColorStop(0,"rgba(255,221,150,.15)");lg.addColorStop(1,"rgba(255,221,150,1)");
+ g.strokeStyle = lg;g.lineWidth = 1.5;g.shadowColor = C_ACC;g.shadowBlur = 8;
+ g.beginPath();g.moveTo(CX,CX);g.lineTo(CX+Math.cos(a)*RR,CX+Math.sin(a)*RR);g.stroke();g.shadowBlur = 0;
  g.restore();
- // blips
- const mono = getComputedStyle(document.documentElement).getPropertyValue("--mono")||"monospace";
- let found = 0;
- blips.forEach(b=>{
-  const p = project(b.lat,b.lng);b.x = p.x;b.y = p.y;
-  const ang = Math.atan2(p.y-c,p.x-c);
-  if(!still && modAngle(ang+Math.PI/2) > elapsed) return;
-  found += b.items.length;
-  const since = still ? 0 : modAngle(a-ang)/(Math.PI*2);
-  const glow = still ? 1 : .4+.6*Math.pow(1-since,1.6);
-  const col = blipColor(b), big = b.items.some(isHigh);
+ // driver
+ const o = origin();
+ if(o){
+  const [x,y] = toXY(o.lat,o.lng), accPx = me.acc ? me.acc/1609/view.mi*RR : 0;
   g.save();
-  if(col==="#4fd08a" && !still){const ph = (t%1600)/1600;g.beginPath();g.arc(p.x,p.y,6+ph*16,0,Math.PI*2);g.strokeStyle = "rgba(79,208,138,"+(.6*(1-ph)).toFixed(3)+")";g.lineWidth = 1.5;g.stroke()}
-  g.globalAlpha = glow;g.shadowColor = col;g.shadowBlur = 14*glow;g.fillStyle = col;
-  if(p.off){g.beginPath();const ux = (p.x-c)/Math.hypot(p.x-c,p.y-c), uy = (p.y-c)/Math.hypot(p.x-c,p.y-c);g.moveTo(p.x+ux*7,p.y+uy*7);g.lineTo(p.x-uy*5,p.y+ux*5);g.lineTo(p.x+uy*5,p.y-ux*5);g.closePath();g.fill()}
-  else{g.beginPath();g.arc(p.x,p.y,big?5.2:3.8,0,Math.PI*2);g.fill()}
-  g.shadowBlur = 0;
-  g.font = "700 "+Math.max(9,Math.round(scopeW/46))+"px "+mono;g.textBaseline = "middle";
-  const label = shortLabel(b.label||"")+(b.items.length>1?" ×"+b.items.length:"");
-  const left = p.x > c + r*.35;
-  g.textAlign = left ? "right" : "left";
-  g.fillStyle = "rgba(4,7,6,.75)";
-  const tw = g.measureText(label).width;g.fillRect(left?p.x-10-tw-3:p.x+10-3,p.y-7,tw+6,14);
-  g.fillStyle = col;g.fillText(label,left?p.x-10:p.x+10,p.y);
+  if(accPx>6 && accPx<RR*.5){g.beginPath();g.arc(x,y,accPx,0,Math.PI*2);g.fillStyle = "rgba(127,215,255,.07)";g.fill();g.strokeStyle = "rgba(127,215,255,.25)";g.stroke()}
+  if(!still){const ph = (t%2400)/2400;g.beginPath();g.arc(x,y,5+ph*14,0,Math.PI*2);g.strokeStyle = "rgba(127,215,255,"+(.5*(1-ph)).toFixed(3)+")";g.lineWidth = 1.2;g.stroke()}
+  g.beginPath();g.arc(x,y,4,0,Math.PI*2);g.fillStyle = C_YOU;g.shadowColor = C_YOU;g.shadowBlur = 10;g.fill();g.shadowBlur = 0;
+  g.beginPath();g.arc(x,y,4,0,Math.PI*2);g.strokeStyle = "#04121a";g.lineWidth = 1.5;g.stroke();
+  g.font = "700 "+fs(48)+"px "+mono;g.fillStyle = C_YOU;g.textAlign = "left";g.textBaseline = "middle";g.fillText("YOU",x+9,y+11);
+  g.restore();
+ }
+ // targets
+ let found = 0;
+ const placed = [], vis = [];
+ const sel = blips.find(b=>b.key===selectedKey);
+ blips.forEach(b=>{
+  let [x,y] = toXY(b.lat,b.lng);
+  const d = Math.hypot(x-CX,y-CX), off = d > RR*.93;
+  if(off){x = CX+(x-CX)*RR*.9/d;y = CX+(y-CX)*RR*.9/d}
+  b.x = x;b.y = y;
+  const ang = Math.atan2(y-CX,x-CX);
+  if(!still && modA(ang+Math.PI/2) > elapsed) return;
+  found += b.items.length;
+  const since = still ? .5 : modA(a-ang)/(Math.PI*2), age = since*SWEEP_MS;
+  const glow = still ? 1 : .5+.5*Math.pow(1-since,2);
+  const col = blipColor(b), big = b.items.some(isHigh), s = big ? 7 : 5.5;
+  g.save();
+  // ping when the sweep crosses
+  if(!still && age<1100){const k = age/1100;g.beginPath();g.arc(x,y,4+k*22,0,Math.PI*2);g.strokeStyle = col;g.globalAlpha = .55*(1-k);g.lineWidth = 1.2;g.stroke();g.globalAlpha = 1}
+  if(col===C_LIVE && !still){const ph = (t%1600)/1600;g.beginPath();g.arc(x,y,s+ph*10,0,Math.PI*2);g.strokeStyle = "rgba(79,208,138,"+(.5*(1-ph)).toFixed(3)+")";g.lineWidth = 1;g.stroke()}
+  g.globalAlpha = glow;g.strokeStyle = col;g.fillStyle = col;g.lineWidth = 1.3;
+  if(off){
+   const ux = (x-CX)/RR/.9, uy = (y-CX)/RR/.9;
+   g.beginPath();g.moveTo(x+ux*8,y+uy*8);g.lineTo(x-uy*5-ux*2,y+ux*5-uy*2);g.lineTo(x+uy*5-ux*2,y-ux*5-uy*2);g.closePath();g.fill();
+  }else{
+   g.shadowColor = col;g.shadowBlur = 10*glow;
+   g.beginPath();g.arc(x,y,big?2.8:2.3,0,Math.PI*2);g.fill();g.shadowBlur = 0;
+   brackets(g,x,y,s,3);
+  }
+  vis.push({b,x,y,s,col,glow,off});
   g.restore();
  });
- // driver position
- if(me){
-  const p = project(me.lat,me.lng);
-  g.save();g.strokeStyle = "#7fd7ff";g.lineWidth = 1.4;
-  g.beginPath();g.arc(p.x,p.y,7,0,Math.PI*2);g.stroke();
-  g.beginPath();g.moveTo(p.x-12,p.y);g.lineTo(p.x-4,p.y);g.moveTo(p.x+4,p.y);g.lineTo(p.x+12,p.y);g.moveTo(p.x,p.y-12);g.lineTo(p.x,p.y-4);g.moveTo(p.x,p.y+4);g.lineTo(p.x,p.y+12);g.stroke();
-  g.fillStyle = "#7fd7ff";g.font = "700 "+Math.max(9,Math.round(scopeW/46))+"px "+mono;g.textAlign = "left";g.textBaseline = "middle";g.fillText("YOU",p.x+14,p.y-9);
+
+ // callouts, most important first; a label that would cover another is left off (tap the marker to see it)
+ vis.sort((p,q)=>(q.b.key===selectedKey)-(p.b.key===selectedKey) || RANK[shortStatus(p.b.lead)[0]]-RANK[shortStatus(q.b.lead)[0]] || q.b.items.some(isHigh)-p.b.items.some(isHigh));
+ vis.forEach(v=>placed.push([v.x-v.s,v.y-v.s,v.s*2,v.s*2]));
+ const o2 = origin();
+ vis.forEach(({b,x,y,s,col,glow,off})=>{
+  if(off && shortStatus(b.lead)[0]==="done" && b.key!==selectedKey) return;
+  const dist = off ? " · "+Math.round(milesBetween(o2||view,b))+" MI" : "";
+  const l1 = shortLabel(b.label||"").toUpperCase()+(b.items.length>1?" ×"+b.items.length:"")+dist;
+  const l2 = shortStatus(b.lead)[1].toUpperCase();
+  const f1 = fs(44), f2 = fs(52);
+  g.save();
+  g.font = "700 "+f1+"px "+mono;const w1 = g.measureText(l1).width;
+  g.font = "600 "+f2+"px "+mono;const w2 = g.measureText(l2).width;
+  const bw = Math.max(w1,w2)+10, bh = f1+f2+9, pref = x > CX+RR*.2 ? -1 : 1;
+  const own = [x-s,y-s,s*2,s*2];
+  let spot = null;
+  for(const [dir,up] of [[pref,-1],[pref,1],[-pref,-1],[-pref,1]]){
+   let bx = dir>0 ? x+s+9 : x-s-9-bw, by = up<0 ? y-s-9-bh : y+s+9;
+   bx = Math.max(2,Math.min(W-bw-2,bx));by = Math.max(16,Math.min(W-bh-16,by));
+   if(!placed.some(r=>r!==own && r[0]!==own[0] && bx<r[0]+r[2]+2&&bx+bw+2>r[0]&&by<r[1]+r[3]+2&&by+bh+2>r[1])){spot = [bx,by,dir,up];break}
+  }
+  if(!spot && b.key===selectedKey){const bx = Math.max(2,Math.min(W-bw-2,x+s+9)), by = Math.max(2,Math.min(W-bh-2,y-s-9-bh));spot = [bx,by,1,-1]}
+  if(spot){
+   const [bx,by,dir,up] = spot;
+   placed.push([bx,by,bw,bh]);
+   g.globalAlpha = Math.max(.85,glow);
+   g.beginPath();g.moveTo(x+dir*s,y+up*s);g.lineTo(dir>0?bx:bx+bw,up<0?by+bh:by);g.strokeStyle = col;g.lineWidth = 1;g.stroke();
+   g.fillStyle = "rgba(5,8,7,.88)";g.fillRect(bx,by,bw,bh);
+   g.globalAlpha *= .5;g.strokeStyle = col;g.strokeRect(bx+.5,by+.5,bw-1,bh-1);g.globalAlpha = Math.max(.85,glow);
+   g.textAlign = "left";g.textBaseline = "top";
+   g.font = "700 "+f1+"px "+mono;g.fillStyle = "#eef2ef";g.fillText(l1,bx+5,by+4);
+   g.font = "600 "+f2+"px "+mono;g.fillStyle = col;g.fillText(l2,bx+5,by+5+f1);
+  }
+  g.restore();
+ });
+ // target lock
+ if(sel && sel.x!==undefined){
+  const k = still ? 1 : Math.min(1,(t-lockAt)/380), s = 26-13*k*(2-k), col = blipColor(sel);
+  g.save();g.strokeStyle = col;g.lineWidth = 1.6;g.shadowColor = col;g.shadowBlur = 6;
+  brackets(g,sel.x,sel.y,s,5);g.shadowBlur = 0;
+  if(!still){g.setLineDash([2,4]);g.lineDashOffset = -t/40;g.beginPath();g.arc(sel.x,sel.y,s+6,0,Math.PI*2);g.globalAlpha = .6;g.stroke();g.setLineDash([]);g.globalAlpha = 1}
+  const from = origin() ? toXY(me.lat,me.lng) : [CX,CX];
+  g.setLineDash([4,4]);g.globalAlpha = .55;g.beginPath();g.moveTo(from[0],from[1]);g.lineTo(sel.x,sel.y);g.stroke();g.setLineDash([]);
   g.restore();
  }
- // readout while scanning
+ // HUD
  const total = blips.reduce((n,b)=>n+b.items.length,0);
- if(found!==lastFound){lastFound = found;$("#hudCount").innerHTML = "Contacts <b>"+found+"</b>/"+total}
- if(!scanDone && elapsed >= Math.PI*2){scanDone = true;setReadout(radarFinal,true)}
+ if(found!==lastFound){lastFound = found;$("#hudCount").innerHTML = "TGT <b>"+found+"</b>/"+total}
+ if(!scanDone && elapsed >= Math.PI*2){scanDone = true;setReadout(radarFinal||"Scan complete.",true)}
+ const brg = String(Math.round(modA(a+Math.PI/2)*180/Math.PI)%360).padStart(3,"0")+"°";
+ if(brg!==lastBrg){lastBrg = brg;$("#hudBrg").textContent = brg}
  const clockText = new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date())+" ET";
  if(clockText!==lastClock){lastClock = clockText;$("#hudClock").textContent = clockText}
 }
@@ -707,48 +828,79 @@ function startRadar(fresh=true){
  if(!sizeScope()) return;
  if(fresh){
   scanStart = performance.now();scanDone = reduceMotion.matches;lastFound = -1;
-  setReadout(events.length ? "Scanning Miami-Dade and Broward…" : "Loading listings…",false);
-  if(scanDone) setReadout(radarFinal,false);
+  setReadout(scanDone ? radarFinal : events.length ? "Scanning Miami-Dade and Broward…" : "Loading listings…",false);
  }
- cancelAnimationFrame(rafId);
- if(reduceMotion.matches){drawFrame(performance.now());clearInterval(startRadar.clock);startRadar.clock = setInterval(()=>drawFrame(performance.now()),1000)}
+ resumeLocate();
+ cancelAnimationFrame(rafId);clearInterval(startRadar.clock);
+ if(reduceMotion.matches){drawFrame(performance.now());startRadar.clock = setInterval(()=>drawFrame(performance.now()),1000)}
  else rafId = requestAnimationFrame(loop);
 }
-function stopRadar(){cancelAnimationFrame(rafId);rafId = 0;clearInterval(startRadar.clock)}
-function renderRadar(){computeRadar();if(currentView==="radar")startRadar(true)}
+function stopRadar(){cancelAnimationFrame(rafId);rafId = 0;clearInterval(startRadar.clock);startRadar.clock = 0;pauseLocate()}
+function renderRadar(){computeRadar();if(currentView==="radar" && !rafId && !startRadar.clock) startRadar(true)}
+
+// ----- Driver position (only when the driver turns it on; this site only) -----
+function setLocState(state){
+ const b = $("#radarLocate");
+ b.setAttribute("aria-pressed",state==="on");
+ b.dataset.state = state;
+ $("#locLabel").textContent = state==="on" ? "Centered on you" : state==="pending" ? "Finding you…" : "Locate me";
+}
+function recenter(force){
+ const o = origin();
+ const c = o || R_CENTER;
+ if(force || milesBetween(c,view) > view.mi*.03){view.lat = c.lat;view.lng = c.lng;drawBase()}
+}
+function startLocate(){
+ if(!navigator.geolocation){showLocHelp(true);return}
+ if(watchId!==null) return;
+ setLocState(me?"on":"pending");
+ watchId = navigator.geolocation.watchPosition(pos=>{
+  const first = !me;
+  me = {lat:pos.coords.latitude,lng:pos.coords.longitude,acc:pos.coords.accuracy};
+  try{localStorage.setItem(LOC_KEY,"on")}catch{}
+  showLocHelp(false);setLocState("on");
+  if(first){
+   if(!origin()) toast("You're outside the radar's area, so it stays on Miami");
+   else{const live = radarItems.filter(e=>status(e)?.key!=="done"), pool = live.length ? live : radarItems;
+    const far = Math.max(0,...pool.map(e=>{const c = coordsOf(e);return c?milesBetween(me,c):0}));view.mi = far<=9 ? 10 : far<=23 ? 25 : 40;syncRangeButtons()}
+   recenter(true);computeRadar();
+  }else{recenter(false);computeRadar()}
+ },err=>{
+  if(err.code===1){stopLocate(false);showLocHelp(true)}
+  else if(!me){setLocState("off");toast("Couldn't get a GPS fix. Try again outside or in a moment.");pauseLocate()}
+ },{enableHighAccuracy:true,maximumAge:15000,timeout:20000});
+}
+function pauseLocate(){if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId = null}}
+function stopLocate(remember=true){
+ pauseLocate();me = null;
+ if(remember){try{localStorage.setItem(LOC_KEY,"off")}catch{}}
+ setLocState("off");recenter(true);computeRadar();
+}
+function resumeLocate(){
+ let want = false;try{want = localStorage.getItem(LOC_KEY)==="on"}catch{}
+ if(!want || watchId!==null) return;
+ if(navigator.permissions?.query) navigator.permissions.query({name:"geolocation"}).then(p=>{if(p.state==="granted")startLocate()}).catch(()=>{});
+}
+function showLocHelp(on){$("#locHelp").hidden = !on;if(on){setLocState("off");$("#locHelp").scrollIntoView({behavior:reduceMotion.matches?"auto":"smooth",block:"nearest"})}}
+function syncRangeButtons(){$$("[data-mi]").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.mi)===view.mi))}
+
+// ----- Wiring -----
 canvas.addEventListener("click",ev=>{
- const rect = canvas.getBoundingClientRect(), x = (ev.clientX-rect.left)*scopeW/rect.width, y = (ev.clientY-rect.top)*scopeW/rect.width;
- let best = null, bestD = 26;
+ const rect = canvas.getBoundingClientRect(), x = (ev.clientX-rect.left)*W/rect.width, y = (ev.clientY-rect.top)*W/rect.width;
+ let best = null, bestD = 30;
  blips.forEach(b=>{if(b.x===undefined)return;const d = Math.hypot(b.x-x,b.y-y);if(d<bestD){bestD = d;best = b}});
- if(!best) return;
- if(best.items.length===1){showDetail(best.items[0].id);return}
- const rows = best.items.map(e=>$('#radarContacts [data-event="'+CSS.escape(e.id)+'"]')).filter(Boolean);
- rows[0]?.scrollIntoView({behavior:reduceMotion.matches?"auto":"smooth",block:"center"});
- rows.forEach(r=>{r.classList.add("flash");setTimeout(()=>r.classList.remove("flash"),1800)});
+ if(!best){if(selectedKey){selectedKey = "";renderLock();if(reduceMotion.matches)drawFrame(performance.now())}return}
+ selectTarget(best.key===selectedKey && !$("#lockCard").hidden ? best.key : best.key);
 });
-$$("[data-radar-range]").forEach(b=>b.addEventListener("click",()=>{radarRange = b.dataset.radarRange;renderRadar()}));
-$("#radarLocate").addEventListener("click",e=>{
- const btn = e.currentTarget;
- if(me){me = null;btn.setAttribute("aria-pressed","false");btn.textContent = "Show my position";computeRadar();drawFrame(performance.now());return}
- if(!navigator.geolocation){toast("Location isn't available on this device");return}
- btn.textContent = "Locating…";
- navigator.geolocation.getCurrentPosition(pos=>{
-  me = {lat:pos.coords.latitude,lng:pos.coords.longitude};
-  btn.setAttribute("aria-pressed","true");btn.textContent = "Hide my position";
-  computeRadar();drawFrame(performance.now());
-  if(milesBetween(me,R_CENTER)>R_MILES) toast("You're outside the radar's 25-mile range");
- },()=>{btn.textContent = "Show my position";toast("Couldn't get your location")},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
-});
-$("#radarShare").addEventListener("click",async()=>{
- const sets = radarSets(), url = location.origin+location.pathname+"#radar";
- const text = "Miami Ride Radar: "+plural(sets.today.length,"event")+" today, "+sets.week.length+" in the next 7 days. Pickup windows and one-tap Waze for drivers.";
- try{
-  if(navigator.share){await navigator.share({title:"Miami Ride Radar",text,url});return}
-  await navigator.clipboard.writeText(text+" "+url);toast("Link copied");
- }catch(err){if(err?.name!=="AbortError")toast("Couldn't share")}
-});
+$("#radarContacts").addEventListener("click",ev=>{const r = ev.target.closest("[data-target]");if(r)selectTarget(r.dataset.target,{scroll:true})});
+$("#lockCard").addEventListener("click",ev=>{if(ev.target.closest("#lockClose")){selectedKey = "";renderLock();if(reduceMotion.matches)drawFrame(performance.now())}});
+$$("[data-radar-range]").forEach(b=>b.addEventListener("click",()=>{radarRange = b.dataset.radarRange;selectedKey = "";computeRadar();startRadar(true)}));
+$$("[data-mi]").forEach(b=>b.addEventListener("click",()=>{view.mi = Number(b.dataset.mi);syncRangeButtons();drawBase();if(reduceMotion.matches)drawFrame(performance.now())}));
+$("#radarLocate").addEventListener("click",()=>{if(me || watchId!==null) stopLocate(); else startLocate()});
+$("#locHelpClose").addEventListener("click",()=>{$("#locHelp").hidden = true});
 if(window.ResizeObserver) new ResizeObserver(()=>{if(currentView==="radar"&&sizeScope()&&reduceMotion.matches)drawFrame(performance.now())}).observe($(".scope-wrap"));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopRadar();else startRadar(false)});
+syncRangeButtons();
 
 // ---------- Wiring ----------
 $("#themeToggle").addEventListener("click",()=>{
@@ -800,9 +952,13 @@ function tick(){
  if(currentView==="radar") computeRadar();
 }
 setInterval(tick,30000);
+// Pick up new listings on their own while the app is open
+let lastLoad = 0;
+setInterval(()=>{if(!document.hidden && Date.now()-lastLoad > 9*60000) load()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
 
 async function load(){
+ lastLoad = Date.now();
  const btn = $("#refreshButton");
  btn.disabled = true;btn.classList.add("spinning");
  try{

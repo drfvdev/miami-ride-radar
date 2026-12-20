@@ -7,7 +7,7 @@ A phone-first guide to large Miami-Dade events and when their crowds are likely 
 ## What the site does
 
 - **Today first.** Opens on today's events. Each one leads with the suggested pickup window, then the event, venue, start time and official end time, and one-tap Waze, Google Maps and Details buttons.
-- **Radar.** A live radar of Miami-Dade and Broward: the sweep finds each listed event at its venue, with counts for today, tomorrow and the next 7 days, a spoken-style readout, your own position (optional), and a contact list that opens each event. Share link: `#radar`.
+- **Radar.** An instrument-style radar of Miami-Dade and Broward: dot-matrix land, live sweep, and a target marker at each listed venue with its pickup status. Tap a target to lock it and get Waze or Google Maps. "Locate me" puts the driver at the centre with live distance and direction to every event (the site only asks the phone for location when tapped). 10/25/40-mile range. Listings reload by themselves every 10 minutes while the app is open.
 - **Live status.** Each window shows "Pickups start in 2h 15m", "Pickup window open · 40 min left" or "Window passed · crowds may still be leaving". Statuses refresh every 30 seconds. The day runs until 4 AM, like the Uber and Lyft earnings day: everything from that day stays on the Today screen until then. Events whose suggested window has passed move to a "Window passed" section, still with their address and Waze and Google Maps buttons.
 - **Pickup windows at a glance.** When two or more events share the day, a timeline shows their windows against a "now" marker so overlaps stand out.
 - **What's next.** Below today: Tomorrow, This week / This weekend (or Next week / Next weekend), then the next few later events.
