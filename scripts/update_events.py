@@ -158,9 +158,26 @@ def same_event(a, b):
     return norm(a["title"]) == norm(b["title"]) or (a["category"] == b["category"] == "Sports")
 
 
-def missing_coverage(proposals):
+SOCIAL_KEYS = ["social-leads", "social-reddit", "social-x"]
+EVIDENCE = re.compile(r"https?://|\b[\w-]+\.(com|org|net|fm|vip|co|live|gov|miami|tv|us|io)\b|\"[^\"]{6,}\"|social-leads\.json", re.I)
+
+
+def missing_coverage(proposals, keys=None):
+    """Checklist keys whose coverage line is missing or doesn't show what was checked.
+
+    Each line must name a page (URL or domain) or a quoted search it used, and the same text can't be
+    pasted across more than two keys. This stops a run from claiming "covered by searches" in bulk.
+    """
     cov = proposals.get("coverage") or {}
-    return [k for k in CHECKLIST if not str(cov.get(k, "")).strip()]
+    keys = keys or CHECKLIST
+    texts = [str(cov.get(k, "")).strip().lower() for k in keys]
+    bad = []
+    for k, t in zip(keys, texts):
+        if not t:
+            bad.append(k)
+        elif not EVIDENCE.search(t) or len(t) < 15 or texts.count(t) > 2:
+            bad.append(f"{k} (say which page or quoted search you checked)")
+    return bad
 
 
 def clean(p):
@@ -291,14 +308,16 @@ def main(argv=None):
     ap.add_argument("--today")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--skip-coverage", action="store_true", help="for manual fixes only")
+    ap.add_argument("--social-only", action="store_true",
+                    help="late same-day run from the Mac social-leads job: only the social checklist keys are required")
     a = ap.parse_args(argv)
     now = datetime.now(TZ)
     today = date.fromisoformat(a.today) if a.today else now.date()
     feed = json.loads(EVENTS.read_text())
     proposals = json.loads(Path(a.proposals).read_text())
-    missing = missing_coverage(proposals)
+    missing = missing_coverage(proposals, SOCIAL_KEYS if a.social_only else None)
     if missing and not a.skip_coverage:
-        print("REFUSED: the proposals have no coverage result for: " + ", ".join(missing))
+        print("REFUSED: the proposals have no usable coverage result for: " + ", ".join(missing))
         print("Research those checklist items (scripts/RESEARCH.md), add them to \"coverage\", and run again.")
         return 2
     out, notices, log = merge(feed, proposals, today, now)

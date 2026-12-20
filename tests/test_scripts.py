@@ -1,7 +1,7 @@
 import json
 import sys
 import unittest
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -118,8 +118,22 @@ class Merge(unittest.TestCase):
 
 class Coverage(unittest.TestCase):
     def test_lists_missing_items(self):
-        cov = {k: "checked" for k in up.CHECKLIST if k != "soccer-haiti"}
+        cov = {k: f"checked {k}.com: nothing new" for k in up.CHECKLIST if k != "soccer-haiti"}
         self.assertEqual(up.missing_coverage({"coverage": cov}), ["soccer-haiti"])
+
+    def test_rejects_bulk_or_vague_lines(self):
+        cov = {k: f"checked {k}.com: nothing new" for k in up.CHECKLIST}
+        cov["fillmore"] = "covered by searches, nothing new"
+        for k in ("posh", "dice", "tixr"):
+            cov[k] = 'searched "Miami party December": nothing'
+        bad = up.missing_coverage({"coverage": cov})
+        self.assertEqual([b.split()[0] for b in bad], ["fillmore", "posh", "dice", "tixr"])
+
+    def test_social_only_needs_only_social_keys(self):
+        cov = {k: "read research/social-leads.json: 3 leads" for k in ["social-leads"]}
+        cov.update({"social-reddit": 'searched "site:reddit.com Miami tonight"',
+                    "social-x": "x.com search: 2 leads"})
+        self.assertEqual(up.missing_coverage({"coverage": cov}, up.SOCIAL_KEYS), [])
         self.assertEqual(len(up.missing_coverage({})), len(up.CHECKLIST))
 
     def test_refuses_without_coverage(self):
@@ -210,6 +224,51 @@ class Windows(unittest.TestCase):
     def test_festival_without_closing_keeps_research(self):
         self.assertEqual(self.win(category="Festival", start="", window_start="15:00", window_end="23:00")[:2],
                          ("15:00", "23:00"))
+
+
+class RedditDrafts(unittest.TestCase):
+    def setUp(self):
+        import reddit_drafts
+        self.rd = reddit_drafts
+        self.events = [ev("show-a", "2026-10-19", title="Show A"), ev("show-b", "2026-10-20", title="Show B"),
+                       ev("show-c", "2026-10-21", title="Show C"),
+                       ev("beach", "2026-10-21", title="Beach Fest", area="Miami Beach"),
+                       ev("game", "2026-10-19", category="Sports"),
+                       ev("official", "2026-10-19", end="23:00", end_verified=True),
+                       ev("small", "2026-10-19", priority="Medium"),
+                       ev("later", "2026-11-05")]
+
+    def test_only_high_non_sports_without_official_end_within_7_days(self):
+        state = {}
+        drafts = self.rd.pick(self.events, state, TODAY, limit=10)
+        self.assertEqual([d["event_id"] for d in drafts], ["show-a", "show-b", "beach"])
+        self.assertEqual([d["subreddit"] for d in drafts], ["r/Miami", "r/SouthFlorida", "r/MiamiBeach"])
+
+    def test_one_per_subreddit_per_week_and_no_repeats(self):
+        state = {}
+        first = self.rd.pick(self.events, state, TODAY)
+        self.assertEqual(len(first), 2)
+        self.assertEqual(self.rd.pick(self.events, state, TODAY + timedelta(days=1))[0]["subreddit"], "r/MiamiBeach")
+        self.assertEqual(self.rd.pick(self.events, state, TODAY + timedelta(days=2)), [])
+        later = self.rd.pick([ev("show-d", "2026-10-26", title="Show D")], state, TODAY + timedelta(days=7))
+        self.assertEqual(later[0]["subreddit"], "r/Miami")
+
+    def test_wording_never_repeats(self):
+        state, seen = {}, set()
+        for i in range(60):
+            d = TODAY + timedelta(days=7 * i)
+            e = ev(f"s{i}", (d + timedelta(days=2)).isoformat(), title="Same Show")
+            for draft in self.rd.pick([e], state, d):
+                self.assertNotIn(draft["text"], seen)
+                seen.add(draft["text"])
+        self.assertEqual(len(seen), 60)
+
+    def test_email_gets_drafts(self):
+        email = ("S", "body" + alerts.TEXT_FOOTER, alerts.html_page("H", "s", "x"))
+        out = alerts.with_drafts(email, [{"subreddit": "r/Miami", "text": "When does Show A end?"}])
+        self.assertIn("r/Miami: When does Show A end?", out[1])
+        self.assertIn("Reddit questions you could post", out[2])
+        self.assertIn("nothing is posted for you", out[2])
 
 
 class Alerts(unittest.TestCase):

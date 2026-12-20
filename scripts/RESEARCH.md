@@ -11,9 +11,16 @@ expected.
 ## 1. Checklist: go through every item
 
 Each item has a key in backticks. Your proposals must include a `coverage` entry for **every** key
-saying what you found ("checked venue page: 3 events, 1 new", "page blocked, searched instead: nothing in
-range"). `update_events.py` refuses to write anything if a key is missing, so finish the list. Use parallel
-subagents for groups of items if that helps.
+saying which page or search you used and what you found, for example
+`"kaseyacenter.com/events: 3 events, 1 new"` or `"page blocked; searched \"Fillmore Miami Beach December
+2026\": nothing in range"`. `update_events.py` refuses to write anything if a key is missing, if a line
+names no page (URL or domain) and no quoted search, or if the same line is pasted under more than two
+keys. "Covered by searches" is not a result.
+
+**Split the work across at least 4 parallel subagents** (for example: venues A–H, venues I–O plus
+nightlife and festivals, ticket and party platforms plus trending activations, soccer plus community plus
+social). Give each its keys and ask for one evidence line per key plus every event it found, with source
+URLs. A run that does the whole list alone in a minute or two skips things.
 
 **Start with the league feeds** (`league-feeds`). Run:
 
@@ -89,7 +96,7 @@ its `errors`.
 - `tixr`: `tixr.com Miami <month>`
 
 **Social chatter** (read only: never post, vote, reply or message)
-- `social-leads`: read `research/social-leads.json`. A job on the owner's Mac writes it around 7 AM from X
+- `social-leads`: read `research/social-leads.json`. A job on the owner's Mac writes it at 6:30 AM or at its first run after the Mac wakes (research/SOCIAL_LEADS_TASK.md) from X
   (and Reddit when it can). If its `generated_at` is today, check every lead and confirm it by the
   section 2 rules before listing it; leads are never confirmation by themselves. Leads with
   `kind: "exit-report"` (posts about when a past event really ended or how long pickups ran) go in your
@@ -118,6 +125,8 @@ Use `"confirmed": true` only when one of these shows the date (and start time, i
 - if those won't load: two independent reputable sources that agree (for example a news article plus a
   ticket listing). Name both in `note`.
 
+You (or a subagent) must have actually opened the confirming page, or seen the date in that page's own
+search snippet. A search result about a different page is not confirmation.
 Use listicles, Songkick, Bandsintown and social posts to find events, then confirm them as above.
 Never invent dates or times. If the start time is unknown, leave `start` empty.
 

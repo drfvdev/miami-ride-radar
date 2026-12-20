@@ -23,6 +23,9 @@ from pathlib import Path
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reddit_drafts  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 EVENTS = ROOT / "events.json"
 STATE = ROOT / "alerts" / "state.json"
@@ -201,6 +204,26 @@ def day_before_email(events, today):
     return t, (subject, text, html)
 
 
+def with_drafts(email, drafts):
+    """Append draft Reddit questions (for the owner to post by hand) to an email."""
+    if not drafts:
+        return email
+    subject, text, html = email
+    lines = ["", "REDDIT QUESTIONS YOU COULD POST (no official end time yet; not posted by the bot)"]
+    for d in drafts:
+        lines.append(f"{d['subreddit']}: {d['text']}")
+    box = "".join(
+        f'<div style="margin:6px 0"><b>{escape(d["subreddit"])}</b>'
+        f'<div style="background:#f9fafb;border-radius:8px;padding:8px;margin-top:2px">{escape(d["text"])}</div></div>'
+        for d in drafts)
+    html = html.replace('<div style="font-size:12px;color:#9ca3af;margin-top:16px">',
+                        '<div style="border:1px dashed #d1d5db;border-radius:10px;padding:10px;margin-top:12px;font-size:14px;color:#374151">'
+                        '<div style="font-weight:700">Reddit questions you could post</div>'
+                        '<div style="font-size:12px;color:#6b7280">No official end time yet. Drafts only: nothing is posted for you.</div>'
+                        + box + '</div><div style="font-size:12px;color:#9ca3af;margin-top:16px">', 1)
+    return subject, text.replace(TEXT_FOOTER, "") + "\n".join(lines) + TEXT_FOOTER, html
+
+
 def send(subject, text, html, dry_run, html_out=None):
     if html_out:
         Path(html_out).write_text(html)
@@ -240,7 +263,8 @@ def main(argv=None):
         if not email:
             print("no new major events or changes")
             return 0
-        send(*email, a.dry_run, a.html)
+        drafts = reddit_drafts.pick(events, state, today)
+        send(*with_drafts(email, drafts), a.dry_run, a.html)
         if not a.dry_run:
             state["advance_sent"] = sorted(set(state["advance_sent"]) | {e["id"] for e in new})
             state["pending_notices"] = []
@@ -253,7 +277,8 @@ def main(argv=None):
         if not email:
             print(f"no events on {t}")
             return 0
-        send(*email, a.dry_run, a.html)
+        drafts = reddit_drafts.pick(events, state, today)
+        send(*with_drafts(email, drafts), a.dry_run, a.html)
         if not a.dry_run:
             state["day_before_sent"] = sorted(set(state["day_before_sent"]) | {t})[-60:]
             save_state(state)
@@ -261,7 +286,8 @@ def main(argv=None):
         t, email = day_before_email(events, today)
         subject, text, html = email or (f"No events tomorrow {nice_date(t)}", "No tracked events tomorrow." + TEXT_FOOTER,
                                         html_page(f"Tomorrow · {nice_date(t)}", "No tracked events", ""))
-        send("[TEST] " + subject, text, html, a.dry_run, a.html)
+        drafts = reddit_drafts.pick(events, json.loads(json.dumps(state)), today)  # test records nothing
+        send(*with_drafts(("[TEST] " + subject, text, html), drafts), a.dry_run, a.html)
     return 0
 
 
