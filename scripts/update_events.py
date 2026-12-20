@@ -50,7 +50,9 @@ CHECKLIST = [
     "fillmore", "arsht-center", "knight-center", "miami-beach-bandshell", "mana-wynwood",
     "convention-center", "nightlife", "festivals", "ticketmaster", "seatgeek", "songkick",
     "soccer-haiti", "soccer-concacaf", "soccer-latin-friendlies", "community-haitian",
-    "community-caribbean", "community-latin", "weekend-guides", "existing-events",
+    "community-caribbean", "community-latin", "weekend-guides", "trending-activations",
+    "eventbrite", "posh", "dice", "resident-advisor", "shotgun", "tixr",
+    "social-leads", "social-reddit", "social-x", "existing-events",
 ]
 FIELDS = ["id", "title", "date", "date_end", "start", "end", "end_date", "end_verified",
           "category", "area", "venue", "address", "priority", "window", "window_start",

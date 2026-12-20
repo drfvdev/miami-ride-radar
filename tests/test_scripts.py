@@ -136,6 +136,31 @@ class Coverage(unittest.TestCase):
         self.assertEqual([k for k in up.CHECKLIST if f"`{k}`" not in text], [])
 
 
+class BacktestGtaWeek(unittest.TestCase):
+    """GTA VI launch week (Nov 2026) as a run on Nov 16 would have proposed it from its sources."""
+
+    def test_launch_week_is_listed_with_sensible_windows(self):
+        day = date(2026, 11, 16)
+        props = [
+            prop("gta-fest", "2026-11-21", title="Grand Theft Auto VI: The Festival", start="",
+                 category="Festival", venue="Mana Wynwood", window="11:00 PM–1:00 AM",
+                 window_type="rough planning estimate"),
+            prop("gta-clevelander", "2026-11-19", title="Welcome to Vice City: GTA VI Launch Party",
+                 start="17:00", end="19:00", end_verified=True, category="Special event",
+                 venue="Clevelander South Beach", priority="Medium", window=""),
+            prop("gta-nine1nine", "2026-11-20", title="NINE1NINE GTA VI Launch Party", start="23:00",
+                 category="Special event", venue="E11EVEN Miami", priority="Medium", window=""),
+            prop("heat-bucks", "2026-11-18", title="Milwaukee Bucks vs Miami HEAT", start="19:00",
+                 category="Sports", window=""),
+        ]
+        out, _, _ = up.merge(feed(), {"events": props}, day, datetime(2026, 11, 16, 8, tzinfo=up.TZ))
+        got = {e["id"]: (e.get("window_start"), e.get("window_end")) for e in out["events"]}
+        self.assertEqual(got["gta-clevelander"], ("19:00", "21:00"))
+        self.assertEqual(got["gta-nine1nine"], ("02:30", "04:30"))
+        self.assertEqual(got["heat-bucks"], ("21:30", "23:00"))
+        self.assertEqual(next(e for e in out["events"] if e["id"] == "gta-fest")["window"], "11:00 PM–1:00 AM")
+
+
 class SportsDedupe(unittest.TestCase):
     def test_same_venue_same_day_game_is_one_event(self):
         old = ev("panthers-blues-dec21", "2026-12-21", category="Sports", start="", venue="Amerant Bank Arena",

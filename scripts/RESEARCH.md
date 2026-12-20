@@ -70,6 +70,42 @@ its `errors`.
 - `weekend-guides`: `biggest events Miami this weekend`, `Miami events next week` (Miami New Times, Time Out
   Miami, Secret Miami, miamiandbeaches.com)
 
+**Trending activations** (the events that don't live on a venue calendar)
+- `trending-activations`: brand and pop-culture takeovers in the next 14 days: video game, movie, TV and
+  album launches, brand pop-ups, celebrity-hosted parties, sponsor fan fests, watch parties. Search
+  `Miami launch party <month> <year>`, `Miami takeover <month> <year>`, `celebrity hosted party Miami this
+  weekend`, `Miami pop-up <month> <year>`, `<big release this month> Miami`, and read the entertainment
+  pages of Miami New Times (miaminewtimes.com), WSVN Deco Drive (wsvn.com/entertainment), Local10
+  (local10.com/entertainment), Time Out Miami and BizBash (bizbash.com, experiential marketing).
+  Example of what this catches: the GTA VI launch week in Nov 2026 (HEAT "Vice City" night, Clevelander and
+  E11EVEN/NINE1NINE launch parties, "Grand Theft Auto VI: The Festival" at Mana Wynwood).
+
+**Party ticket platforms** (Miami, next 14 days; keep only large events, see the size rule below)
+- `eventbrite`: `eventbrite.com/d/fl--miami/events/` or search `Eventbrite Miami <month> party`
+- `posh`: `site:posh.vip Miami <month>`
+- `dice`: `dice.fm Miami <month>` (DICE also sells festival tickets, e.g. GTA VI: The Festival)
+- `resident-advisor`: `ra.co/events/us/miami`
+- `shotgun`: `shotgun.live Miami <month>`
+- `tixr`: `tixr.com Miami <month>`
+
+**Social chatter** (read only: never post, vote, reply or message)
+- `social-leads`: read `research/social-leads.json`. A job on the owner's Mac writes it around 7 AM from X
+  (and Reddit when it can). If its `generated_at` is today, check every lead and confirm it by the
+  section 2 rules before listing it; leads are never confirmation by themselves. Leads with
+  `kind: "exit-report"` (posts about when a past event really ended or how long pickups ran) go in your
+  summary so the owner can tune the window rules; don't change events for them. If the file is missing or
+  not from today, write "no fresh leads (Mac asleep)" and carry on.
+- `social-reddit`: search `site:reddit.com Miami <this weekend|tonight|event name>` covering r/Miami,
+  r/MiamiBeach, r/SouthFlorida, r/FortLauderdale, r/uberdrivers and r/lyftdrivers (Miami threads):
+  upcoming events, and posts about when an event let out or how bad traffic was afterward.
+- `social-x`: search `site:x.com Miami party tonight`, `site:x.com Miami event traffic`, and
+  `site:x.com "<event name>" set times OR ends` for the biggest events this week.
+
+**Size rule for activations and parties.** List an event under 5,000 people only when it is part of a big
+pop-culture moment (covered by two or more news outlets, or headlined by a major celebrity), because those
+pull crowds to the whole block. Use priority Medium, category "Special event", and say in `note` why it
+matters ("GTA VI launch week: Ocean Drive packed").
+
 **Existing listings**
 - `existing-events`: re-check every event already in `events.json` dated in the next 14 days. Is it still
   on, with the same date and start time? Has an official end time or curfew been published?
