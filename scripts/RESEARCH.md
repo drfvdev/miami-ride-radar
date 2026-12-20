@@ -66,6 +66,9 @@ its `errors`.
   - 24-hour or "closes when it closes" venues (E11EVEN, Club Space): leave `end` empty and give an
     estimated window yourself with `window_start`/`window_end` (E11EVEN about 3–6 AM; Club Space about
     7–11 AM) and `window_type: "estimate: peak exit for a 24-hour venue"`.
+  - Always fill `start` (the door or listed start time) when the venue or ticket page gives one. Without
+    a start, the site reads only windows before 5 AM as the next morning, so a no-start window starting
+    at 5 AM or later would land on the wrong day: give a start, or skip the listing.
   - Priority Medium, unless a big-name headliner plays (then also list it under `nightlife`).
 
 **Nightlife and festivals**
