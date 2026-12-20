@@ -100,10 +100,12 @@ const active = (e,d) => e.date <= d && (e.date_end||e.date) >= d;
 const current = e => (e.date_end||e.date) >= today || (e._win && e._win.end > now);
 const onToday = e => active(e,today) || (e.date < today && e._win && e._win.end > now);
 const isHigh = e => e.priority === "High";
+// An official end earlier than the start (a 5 AM club close) is the next morning
+const endDay = e => e.end_date && e.end_date!==e.date ? e.end_date : (hhmm(e.end)!==null && hhmm(e.start)!==null && hhmm(e.end) < hhmm(e.start) ? nextDate(e.date,1) : "");
 const endHTML = e => e.end_verified && clock(e.end)
-  ? esc(clock(e.end))+(e.end_date && e.end_date!==e.date ? " "+esc(weekday(e.end_date)) : "")+'<span class="official">Official</span>'
+  ? esc(clock(e.end))+(endDay(e) ? " "+esc(weekday(endDay(e))) : "")+'<span class="official">Official</span>'
   : '<span class="unpublished">Not published</span>';
-const endPlain = e => e.end_verified && clock(e.end) ? clock(e.end)+(e.end_date && e.end_date!==e.date ? " "+weekday(e.end_date) : "")+" (official)" : "Not published";
+const endPlain = e => e.end_verified && clock(e.end) ? clock(e.end)+(endDay(e) ? " "+weekday(endDay(e)) : "")+" (official)" : "Not published";
 const place = e => e.address||e.venue||"Miami, FL";
 const mapURL = e => "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(place(e));
 const wazeURL = e => "https://waze.com/ul?navigate=yes&q="+encodeURIComponent(place(e));
@@ -429,7 +431,7 @@ const VENUE_COORDS = [
  ["bandshell",25.8526,-80.1203,"MB Bandshell"],["mana wynwood",25.8017,-80.1990,"Mana Wynwood"],
  ["factory town",25.8170,-80.2590,"Factory Town"],["convention center",25.7952,-80.1335,"MB Convention Ctr"],
  ["fontainebleau",25.8180,-80.1225,"Fontainebleau"],["e11even",25.7849,-80.1932,"E11EVEN"],
- ["club space",25.7867,-80.1925,"Club Space"],["clevelander",25.7801,-80.1307,"Clevelander"],
+ ["club space",25.7867,-80.1925,"Club Space"],["1235 washington",25.7835,-80.1327,"M2"],["4441 collins",25.8180,-80.1225,"LIV"],["clevelander",25.7801,-80.1307,"Clevelander"],
  ["hard rock cafe",25.7790,-80.1870,"Bayside"],["bayside",25.7785,-80.1867,"Bayside"],
  ["miami-dade county fair",25.7530,-80.3830,"Fair Expo Center"],["fair expo",25.7530,-80.3830,"Fair Expo Center"],
  ["homestead-miami speedway",25.4520,-80.4090,"Homestead Speedway"],["miami international autodrome",25.9581,-80.2389,"Autodrome"],
