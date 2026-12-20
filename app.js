@@ -68,7 +68,8 @@ function parseWindow(e){
   }
   // An early-morning window for an evening event belongs to the following night
   const eventStart = hhmm(e.start);
-  if(eventStart!==null && start < eventStart-60){start += 1440;end += 1440}
+  // (with no start time, a window before 5 AM is taken as after midnight)
+  if(eventStart!==null ? start < eventStart-60 : start < 300){start += 1440;end += 1440}
   if(end <= start) end += 1440;
   return {start:miamiTime(e.date,start), end:miamiTime(e.date,end)};
 }
