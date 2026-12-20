@@ -381,3 +381,62 @@ class Alerts(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class QuickCheck(unittest.TestCase):
+    """The 15-minute no-AI check: parsing official pages into adds, time changes and cancellations."""
+
+    def setUp(self):
+        import quick_check
+        self.q = quick_check
+        self.first, self.last = date(2026, 12, 19), date(2027, 1, 2)
+
+    def page(self, *events):
+        return ('<html><script type="application/ld+json">' + json.dumps(list(events)) + '</script></html>')
+
+    def ld(self, name, start, status="EventScheduled"):
+        return {"@type": "MusicEvent", "name": name, "startDate": start,
+                "eventStatus": f"https://schema.org/{status}", "url": "https://www.livenation.com/event/x"}
+
+    def run_page(self, html, events):
+        props, cancels, leads = [], [], []
+        orig = self.q.fetch
+        self.q.fetch = lambda url: html
+        try:
+            msg = self.q.check_ld_page("test page", "https://x", "Kaseya Center", "Downtown",
+                                       "601 Biscayne Blvd, Miami, FL 33132", "High", events,
+                                       self.first, self.last, props, cancels, leads)
+        finally:
+            self.q.fetch = orig
+        return msg, props, cancels, leads
+
+    def test_new_show_added_games_and_addons_ignored(self):
+        html = self.page(self.ld("BEBESHITO EN CONCIERTO", "2026-12-26T20:00:00-05:00"),
+                         self.ld("Chicago Bulls vs Miami HEAT", "2026-12-21T19:30:00-05:00"),
+                         self.ld("Kaseya Center All-Access Tour", "2026-12-29T13:00:00-05:00"),
+                         self.ld("Far Future Show", "2027-03-01T20:00:00-05:00"))
+        msg, props, cancels, _ = self.run_page(html, [])
+        self.assertEqual([(p["title"], p["date"], p["start"]) for p in props],
+                         [("Bebeshito En Concierto", "2026-12-26", "20:00")])
+        self.assertTrue(props[0]["confirmed"])
+        self.assertEqual(msg, "ok: 1 shows in the next 14 days")
+
+    def test_time_change_and_cancellation_on_existing_listing(self):
+        old = ev("bebeshito-dec26", "2026-12-26", title="Bebeshito: El Comboy Tour USA", venue="Kaseya Center",
+                 start="20:00")
+        _, props, _, _ = self.run_page(self.page(self.ld("Bebeshito", "2026-12-26T21:00:00-05:00")), [old])
+        self.assertEqual([(p["id"], p["start"]) for p in props], [("bebeshito-dec26", "21:00")])
+        _, props, cancels, _ = self.run_page(
+            self.page(self.ld("Bebeshito", "2026-12-26T20:00:00-05:00", "EventCancelled")), [old])
+        self.assertEqual(props, [])
+        self.assertEqual(cancels[0]["id"], "bebeshito-dec26")
+
+    def test_postponed_goes_to_leads(self):
+        _, props, cancels, leads = self.run_page(
+            self.page(self.ld("Some Show", "2026-12-26T20:00:00-05:00", "EventPostponed")), [])
+        self.assertEqual((props, cancels), ([], []))
+        self.assertEqual(leads[0]["kind"], "status")
+
+    def test_blocked_page_is_an_error(self):
+        with self.assertRaises(RuntimeError):
+            self.run_page("<html>Access denied</html>", [])

@@ -53,7 +53,7 @@ def fetch(path):
         return json.load(r)
 
 
-def games(data, team, priority, source, first, last):
+def games(data, team, priority, source, first, last, keep_postponed=False):
     out = []
     for ev in data.get("events", []):
         comp = ev["competitions"][0]
@@ -84,7 +84,9 @@ def games(data, team, priority, source, first, last):
             "source": source, "confirmed": True,
         }
         if status in ("STATUS_POSTPONED", "STATUS_CANCELED"):
-            continue  # the research step reports cancellations from the team's own notice
+            if not keep_postponed:
+                continue  # the research step reports cancellations from the team's own notice
+            e["_status"] = status
         out.append(e)
     return out
 

@@ -134,7 +134,9 @@ pull crowds to the whole block. Use priority Medium, category "Special event", a
 matters ("GTA VI launch week: Ocean Drive packed").
 
 **Existing listings**
-- `existing-events`: re-check every event already in `events.json` dated in the next 14 days. Is it still
+- `existing-events`: also read `research/quick-leads.json` (things the 15-minute quick check saw on official
+  pages but could not confirm by itself, such as Amerant Bank Arena events with no start time) and confirm or
+  skip each. Re-check every event already in `events.json` dated in the next 14 days. Is it still
   on, with the same date and start time? Has an official end time or curfew been published?
 
 ## 2. When an event counts as confirmed

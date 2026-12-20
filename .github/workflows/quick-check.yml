@@ -1,0 +1,64 @@
+name: Quick check
+
+# Every 15 minutes from about 2 PM to 4 AM Miami time (cron is UTC; GitHub may delay runs).
+# No AI: league feeds and official venue pages only (scripts/quick_check.py).
+on:
+  schedule:
+    - cron: "*/15 19-23,0-8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write # to start the "Driver alerts" workflow after adding events
+
+concurrency:
+  group: quick-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check official sources
+        id: check
+        run: |
+          python scripts/quick_check.py --status "$RUNNER_TEMP/status.json"
+          echo "changes=$(python -c "import json;print(json.load(open('$RUNNER_TEMP/status.json'))['changes'])")" >> "$GITHUB_OUTPUT"
+          echo "events_changed=$(python -c "import json;print(str(json.load(open('$RUNNER_TEMP/status.json'))['events_changed']).lower())")" >> "$GITHUB_OUTPUT"
+      - name: Test and commit changes
+        id: commit
+        run: |
+          if [ -z "$(git status --porcelain events.json alerts research)" ]; then echo "pushed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          python -m unittest discover -s tests
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A events.json alerts research
+          git commit -m "Quick check $(TZ=America/New_York date +%H:%M): ${{ steps.check.outputs.changes }}"
+          for i in 1 2 3; do
+            if git pull --rebase -q origin main && git push -q origin HEAD:main; then echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
+          echo "Could not push (another update was writing); the next check will retry."
+          echo "pushed=false" >> "$GITHUB_OUTPUT"
+      - name: Send alerts for new major events
+        if: steps.commit.outputs.pushed == 'true' && steps.check.outputs.events_changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run alerts.yml -f mode=advance
+      - name: Publish status (checked_at) to the status branch
+        if: always() && steps.check.outcome == 'success'
+        run: |
+          mkdir -p "$RUNNER_TEMP/status" && cd "$RUNNER_TEMP/status"
+          cp "$RUNNER_TEMP/status.json" status.json
+          git init -q -b status
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add status.json
+          git commit -q -m "Quick check status"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" status
