@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T23:28:41-05:00",
+  "updated_at": "2026-12-19T23:58:43-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -212,6 +212,25 @@
       "source": "https://www.kaseyacenter.com/events"
     },
     {
+      "id": "marcello-hernandez-hardrocklive-dec27",
+      "title": "Marcello Hernández (comedy)",
+      "date": "2026-12-27",
+      "start": "20:00",
+      "end": "",
+      "end_verified": false,
+      "category": "Concert",
+      "area": "Hollywood",
+      "venue": "Hard Rock Live",
+      "address": "1 Seminole Way, Hollywood, FL 33314",
+      "priority": "Medium",
+      "window": "11:30 PM–1:30 AM",
+      "window_type": "estimate: crowd exit after expected end",
+      "note": "Comedy show at Hard Rock Live (~7,000 cap); expect surge at Seminole Hard Rock exits after the show.",
+      "source": "https://www.livenation.com/event/vvG1VZ_f6-RJdh/marcello-hernandez",
+      "window_start": "23:30",
+      "window_end": "01:30"
+    },
+    {
       "id": "panthers-predators-dec28",
       "title": "Nashville Predators vs Florida Panthers",
       "date": "2026-12-28",
@@ -303,6 +322,23 @@
       "window_type": "rough planning estimate",
       "note": "Doors 5 PM, midnight fireworks, listing runs to 1 AM. Expect road closures around Bayfront Park; big surge after midnight.",
       "source": "https://bayfrontparkmiami.com/events/"
+    },
+    {
+      "id": "fontainebleau-nye-guetta-2026",
+      "title": "New Year's Eve with David Guetta (Fontainebleau, 21+)",
+      "date": "2026-12-31",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Special event",
+      "area": "Miami Beach",
+      "venue": "Fontainebleau Miami Beach",
+      "address": "4441 Collins Ave, Miami Beach, FL 33140",
+      "priority": "Medium",
+      "window": "12:15-2:00 AM",
+      "window_type": "rough planning estimate",
+      "note": "Sparkle Theatre NYE party; start time not confirmed. Collins Ave/Mid-Beach congested after midnight.",
+      "source": "https://fontainebleau.com/nye"
     },
     {
       "id": "popcaan-amerant-nye-2026",
