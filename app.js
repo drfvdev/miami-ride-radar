@@ -84,6 +84,7 @@ function windowText(e){
 function status(e){
   const w = e._win, L = e._live;
   // Live score: a game still going is never "passed", however long it runs
+  if(L && L.late) return {key:"open", label:"Game on · "+L.detail+" · early leavers now, main wave at the final"};
   if(L && L.state==="in" && (!w || now >= w.start-45*60000)) return {key:"soon", label:"Game on · "+L.detail+" · pickups at the final whistle"};
   if(L && L.finalAt && w && now >= w.start && now < w.end) return {key:"open", label:"Final · pickup window open · "+duration(w.end-now)+" left"};
   if(!w) return null;
@@ -946,6 +947,11 @@ const saveFinals = () => {try{localStorage.setItem(FINALS_KEY,JSON.stringify(fin
 const feedsFor = e => e.category==="Sports" ? (LIVE_FEEDS.find(([re])=>re.test(e.venue||""))||[])[1]||null : null;
 const gameStart = e => hhmm(e.start)!==null ? miamiTime(e.date,hhmm(e.start)) : (e._est ? e._est.start-2.5*HOUR : null);
 let liveGames = 0;
+// Pickup window once the real final is known: from the whistle (or the earlier estimate) to 2.5 h after
+function liveWin(fin,est){return {start:Math.min(fin,est?.start??fin), end:Math.max(fin+150*60000, est?.end??0)}}
+// Last period of a game, when early leavers start heading out
+const LAST_PERIOD = {nba:4, nhl:3, nfl:4, "college-football":4, "mens-college-basketball":2, mlb:8};
+const latePeriod = (feed,p) => p >= (LAST_PERIOD[feed.split("/").pop()] ?? 2);
 async function pollLive(){
  if(document.hidden || !events.length) return;
  now = Date.now();
@@ -974,10 +980,11 @@ async function pollLive(){
   const st = game.status?.type||{}, state = st.state, rec = finals[e.id]||(finals[e.id] = {});
   if(state==="in"){rec.seenIn = Date.now();liveGames++}
   if(state==="post" && !rec.finalAt && rec.seenIn) rec.finalAt = Date.now()-1000;
-  const live = {state, detail:st.shortDetail||st.detail||"", finalAt:rec.finalAt||null};
+  const feed = feedsFor(e).find(f=>(boards[f+"|"+e.date]||[]).includes(game))||"";
+  const live = {state, detail:st.shortDetail||st.detail||"", finalAt:rec.finalAt||null, late:state==="in" && latePeriod(feed, game.status?.period||0)};
   if(JSON.stringify(live)!==JSON.stringify(e._live)){
    e._live = live;changed = true;
-   e._win = live.finalAt ? {start:live.finalAt,end:live.finalAt+90*60000} : e._est;
+   e._win = live.finalAt ? liveWin(live.finalAt,e._est) : e._est;
   }
  });
  saveFinals();
@@ -1050,7 +1057,7 @@ async function load(){
   const payload = await response.json();
   if(!Array.isArray(payload.events))throw new Error("Invalid events feed");
   now = Date.now();today = drivingDay(now);
-  events = sorted(payload.events.filter(e=>e.date && e.title).map(e=>{const w = parseWindow(e), old = events.find(x=>x.id===e.id), L = old?._live;return {...e,_win:L?.finalAt?{start:L.finalAt,end:L.finalAt+90*60000}:w,_est:w,_live:L}}).filter(current));
+  events = sorted(payload.events.filter(e=>e.date && e.title).map(e=>{const w = parseWindow(e), old = events.find(x=>x.id===e.id), L = old?._live;return {...e,_win:L?.finalAt?liveWin(L.finalAt,w):w,_est:w,_live:L}}).filter(current));
   updatedAt = payload.updated_at||"";
   buildFilters();render();pollLive();loadStatus();
   if(pendingEventId){showDetail(pendingEventId);pendingEventId = ""}
