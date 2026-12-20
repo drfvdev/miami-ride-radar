@@ -267,6 +267,7 @@ def main(argv=None):
         print(f"  {k}: {v}")
 
     new_leads = 0
+    leads_before = LEADS.read_text() if LEADS.exists() else ""
     if not a.dry_run:
         if events_changed:
             up.EVENTS.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
@@ -277,6 +278,8 @@ def main(argv=None):
         new_leads = save_leads(leads, today)
     if new_leads:
         summary.append(f"{new_leads} lead" + ("s" if new_leads > 1 else ""))
+    elif not a.dry_run and not summary and LEADS.exists() and leads_before != LEADS.read_text():
+        summary.append("old leads cleared")
     status = {
         "checked_at": now.isoformat(timespec="seconds"),
         "ok": not any(v.startswith("error") for v in sources.values()),

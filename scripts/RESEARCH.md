@@ -8,6 +8,21 @@ stadium-size events (15,000+) up to 60 days out. A run that only re-checks what 
 failed. Work through the whole checklist below before you write proposals. This takes time, which is
 expected.
 
+## 0. Afternoon runs (1 PM and 6 PM)
+
+The routine runs at 8 AM, 1 PM and 6 PM Miami time. Every run still goes through the whole checklist and
+must report every key. In the 1 PM and 6 PM runs, spend most of the effort on what changes during the day
+and what the 15-minute quick check (`scripts/quick_check.py`) cannot read:
+- Hard Rock Stadium, Bayfront Park (FPL Solar Amphitheater), loanDepot park and Chase Stadium: open their
+  pages or search them for anything today or tomorrow, plus new announcements.
+- Every lead in `research/quick-leads.json` (for example Amerant Bank Arena events with no start time):
+  confirm and list it, or say why it was skipped.
+- Same-day announcements: tonight's club nights and headliners, pop-ups, launch and brand parties,
+  "tonight" posts from venues and promoters.
+- Tonight's events already listed: changed start times, delays, cancellations, and newly published end
+  times or curfews.
+A quick look is enough for items with nothing new since the morning run, but say what you checked.
+
 ## 1. Checklist: go through every item
 
 Each item has a key in backticks. Your proposals must include a `coverage` entry for **every** key
