@@ -15,6 +15,7 @@
     "dolphins-jets-2026",
     "dolphins-lions-2026",
     "dolphins-patriots-2026",
+    "dom-dolla-factory-town-2026-12-31",
     "fiesta-latina-2026",
     "foodbev-2026",
     "heat-bucks-2026",
@@ -90,5 +91,17 @@
     "2026-12-19",
     "2026-12-20"
   ],
-  "pending_notices": []
+  "pending_notices": [],
+  "reddit_drafts": {
+    "by_sub": {
+      "r/Miami": "2026-12-20"
+    },
+    "events": {
+      "bebeshito-2026-dec26": "2026-12-20"
+    },
+    "used": [
+      "90ebb8b2ab08",
+      "96dcebbdbf8f"
+    ]
+  }
 }
