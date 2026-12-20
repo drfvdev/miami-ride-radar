@@ -51,6 +51,23 @@ its `errors`.
 - `mana-wynwood`: Mana Wynwood and Factory Town.
 - `convention-center`: Miami Beach Convention Center. Big expos, Art Basel, boat show.
 
+**Weekly club nights** (where the 1–5 AM rides are)
+- `nightlife-weekly`: list every regular club night in the **next 7 days** at the big clubs: LIV
+  (livnightclub.com/miami: calendar plus FAQ hours), E11EVEN (11miami.com, open 24/7), Club Space
+  (clubspace.com/events), M2 (m2miami.com/events), Story (only if it has reopened), and Hyde, Mynt or
+  Basement-type venues, plus Brickell and Wynwood bar strips only if a source gives their hours. Cover
+  Thursday, Friday and Saturday nights, and Sunday nights before a holiday or long weekend.
+  - Hours must come from the venue's own page, or two sources that agree. If you can't confirm them,
+    skip that club; never guess.
+  - Category `Nightlife`. Date = the night it opens (a Saturday 11 PM–5 AM night is Saturday's date).
+    Title is the named night, or the venue when there is none ("LIV — Saturday night").
+  - Put the confirmed closing time in `end` with `end_verified: true`; the script sets the window from
+    closing time to 1 hour after.
+  - 24-hour or "closes when it closes" venues (E11EVEN, Club Space): leave `end` empty and give an
+    estimated window yourself with `window_start`/`window_end` (E11EVEN about 3–6 AM; Club Space about
+    7–11 AM) and `window_type: "estimate: peak exit for a 24-hour venue"`.
+  - Priority Medium, unless a big-name headliner plays (then also list it under `nightlife`).
+
 **Nightlife and festivals**
 - `nightlife`: major ticketed nights at E11EVEN, LIV, Club Space, Story and M2 (New Year's Eve, holiday
   weekends, big-name DJs).
@@ -143,7 +160,7 @@ Write `/tmp/proposals.json` (outside the repo):
     "start": "HH:MM or empty", "end": "HH:MM only if officially published, else empty",
     "end_date": "YYYY-MM-DD only if the official end is after midnight",
     "end_verified": true/false,             // true ONLY when the official end time or curfew is on an official page
-    "category": "Concert|Sports|Festival|Convention|Special event",
+    "category": "Concert|Sports|Festival|Convention|Special event|Nightlife",
     "area": "Downtown|Miami Beach|Miami Gardens|Wynwood|Fort Lauderdale|Hollywood|Sunrise|...",
     "venue": "...", "address": "street, city, FL zip",
     "priority": "High|Medium",              // High = roughly 10,000+ people or a stadium/arena sellout

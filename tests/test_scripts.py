@@ -189,6 +189,36 @@ class ServiceDay(unittest.TestCase):
         self.assertEqual(up.service_day(datetime(2026, 12, 20, 13, 5, tzinfo=up.TZ)), date(2026, 12, 20))
 
 
+class NightlifeWindows(unittest.TestCase):
+    def test_club_night_window_from_closing_time(self):
+        e = ev("liv-sat", "2026-12-19", title="LIV — Saturday night", category="Nightlife", venue="LIV",
+               start="23:00", end="05:00", end_verified=True)
+        self.assertEqual(up.pickup_window(e)[:3], ("05:00", "06:00", "5:00–6:00 AM"))
+
+    def test_24_hour_club_keeps_estimate(self):
+        p = prop("e11-sat", "2026-12-19", title="E11EVEN — Saturday night", category="Nightlife",
+                 venue="E11EVEN Miami", start="", window="3:00–6:00 AM", window_start="03:00",
+                 window_end="06:00", window_type="estimate: peak exit for a 24-hour venue")
+        out, _, _ = up.merge(feed(), {"events": [p]}, date(2026, 12, 19), NOW)
+        self.assertEqual((out["events"][0]["window_start"], out["events"][0]["window_end"]), ("03:00", "06:00"))
+
+
+class KeepUntilWindowEnds(unittest.TestCase):
+    def test_club_night_survives_until_its_window_ends(self):
+        space = ev("space", "2026-12-19", category="Nightlife", start="23:00", window="7:00–11:00 AM",
+                   window_start="07:00", window_end="11:00")
+        liv = ev("liv", "2026-12-19", category="Nightlife", start="23:30", window="5:00–6:00 AM",
+                 window_start="05:00", window_end="06:00")
+        game = ev("cfp", "2026-12-19", category="Sports", start="19:30", window="11:00 PM–12:30 AM",
+                  window_start="23:00", window_end="00:30")
+        at8 = datetime(2026, 12, 20, 8, 0, tzinfo=up.TZ)
+        out, _, _ = up.merge(feed(space, liv, game), {"events": []}, up.service_day(at8), at8)
+        self.assertEqual(ids(out), ["space"])
+        at11 = datetime(2026, 12, 20, 11, 5, tzinfo=up.TZ)
+        out, _, _ = up.merge(feed(space), {"events": []}, up.service_day(at11), at11)
+        self.assertEqual(ids(out), [])
+
+
 class SportsDedupe(unittest.TestCase):
     def test_same_venue_same_day_game_is_one_event(self):
         old = ev("panthers-blues-dec21", "2026-12-21", category="Sports", start="", venue="Amerant Bank Arena",

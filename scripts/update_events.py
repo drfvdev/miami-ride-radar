@@ -50,7 +50,7 @@ CHECKLIST = [
     "fillmore", "arsht-center", "knight-center", "miami-beach-bandshell", "mana-wynwood",
     "convention-center", "nightlife", "festivals", "ticketmaster", "seatgeek", "songkick",
     "soccer-haiti", "soccer-concacaf", "soccer-latin-friendlies", "community-haitian",
-    "community-caribbean", "community-latin", "weekend-guides", "trending-activations",
+    "community-caribbean", "community-latin", "weekend-guides", "trending-activations", "nightlife-weekly",
     "eventbrite", "posh", "dice", "resident-advisor", "shotgun", "tixr",
     "social-leads", "social-reddit", "social-x", "existing-events",
 ]
@@ -64,6 +64,24 @@ ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 def last_day(e):
     return max(e.get("date_end") or e["date"], e.get("end_date") or e["date"], e["date"])
+
+
+def still_running(e, now):
+    """True while an event dated yesterday still has its pickup window open this morning.
+
+    A club night dated Saturday whose window runs 5–6 AM (or Club Space 7–11 AM) must not be
+    dropped by a run at 4 or 8 AM on Sunday.
+    """
+    ws, we = e.get("window_start"), e.get("window_end")
+    if not (ws and we) or now is None:
+        return False
+    start = e.get("start") or ""
+    next_morning = we <= ws or (start and ws < start) or (not start and ws < "12:00")
+    if not next_morning:
+        return False
+    end = datetime.combine(date.fromisoformat(last_day(e)) + timedelta(days=1),
+                           datetime.strptime(we, "%H:%M").time(), tzinfo=TZ)
+    return now.astimezone(TZ) < end
 
 
 # ---------- pickup windows ----------
@@ -233,7 +251,8 @@ def merge(feed, proposals, today, now):
     notices = []
     current = {}
     for e in feed["events"]:
-        if last_day(e) < today_s:
+        if last_day(e) < today_s and not (
+                last_day(e) == (today - timedelta(days=1)).isoformat() and still_running(e, now)):
             log.append(f"dropped past: {e['id']}")
             continue
         current.setdefault(e["id"], e)  # dedupe existing ids, first wins
@@ -259,7 +278,8 @@ def merge(feed, proposals, today, now):
             log.append(f"skipped duplicate proposal: {e['id']}")
             continue
         seen.add(e["id"])
-        if last_day(e) < today_s:
+        if last_day(e) < today_s and not (
+                last_day(e) == (today - timedelta(days=1)).isoformat() and still_running(e, now)):
             log.append(f"skipped past proposal: {e['id']}")
             continue
         old = current.get(e["id"])
