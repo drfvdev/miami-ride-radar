@@ -94,7 +94,8 @@ def main(argv=None):
     ap.add_argument("--days", type=int, default=14)
     ap.add_argument("--today")
     a = ap.parse_args(argv)
-    first = date.fromisoformat(a.today) if a.today else datetime.now(TZ).date()
+    # before 4 AM it is still last night (the site's day runs until 4 AM)
+    first = date.fromisoformat(a.today) if a.today else (datetime.now(TZ) - timedelta(hours=4)).date()
     last = first + timedelta(days=a.days)
     events, errors = [], []
     for path, team, priority, source in TEAMS:

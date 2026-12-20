@@ -32,7 +32,7 @@ import argparse
 import json
 import re
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -302,6 +302,14 @@ def merge(feed, proposals, today, now):
     return out, notices, log
 
 
+DAY_ROLLOVER_HOURS = 4  # the site's (and the rideshare earnings) day runs until 4 AM
+
+
+def service_day(now):
+    """The calendar day a moment belongs to: 12:30 AM on Dec 20 is still Dec 19's night."""
+    return (now.astimezone(TZ) - timedelta(hours=DAY_ROLLOVER_HOURS)).date()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("proposals")
@@ -312,7 +320,7 @@ def main(argv=None):
                     help="late same-day run from the Mac social-leads job: only the social checklist keys are required")
     a = ap.parse_args(argv)
     now = datetime.now(TZ)
-    today = date.fromisoformat(a.today) if a.today else now.date()
+    today = date.fromisoformat(a.today) if a.today else service_day(now)
     feed = json.loads(EVENTS.read_text())
     proposals = json.loads(Path(a.proposals).read_text())
     missing = missing_coverage(proposals, SOCIAL_KEYS if a.social_only else None)

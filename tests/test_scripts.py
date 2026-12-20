@@ -175,6 +175,20 @@ class BacktestGtaWeek(unittest.TestCase):
         self.assertEqual(next(e for e in out["events"] if e["id"] == "gta-fest")["window"], "11:00 PM–1:00 AM")
 
 
+class ServiceDay(unittest.TestCase):
+    def test_run_at_0030_keeps_last_nights_events(self):
+        now = datetime(2026, 12, 20, 0, 30, tzinfo=up.TZ)
+        self.assertEqual(up.service_day(now), date(2026, 12, 19))
+        out, _, log = up.merge(feed(ev("cfp", "2026-12-19", category="Sports", start="19:30")),
+                               {"events": []}, up.service_day(now), now)
+        self.assertEqual(ids(out), ["cfp"])
+
+    def test_day_rolls_over_at_4am(self):
+        self.assertEqual(up.service_day(datetime(2026, 12, 20, 3, 59, tzinfo=up.TZ)), date(2026, 12, 19))
+        self.assertEqual(up.service_day(datetime(2026, 12, 20, 4, 0, tzinfo=up.TZ)), date(2026, 12, 20))
+        self.assertEqual(up.service_day(datetime(2026, 12, 20, 13, 5, tzinfo=up.TZ)), date(2026, 12, 20))
+
+
 class SportsDedupe(unittest.TestCase):
     def test_same_venue_same_day_game_is_one_event(self):
         old = ev("panthers-blues-dec21", "2026-12-21", category="Sports", start="", venue="Amerant Bank Arena",
