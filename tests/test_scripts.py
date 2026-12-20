@@ -77,8 +77,9 @@ class Merge(unittest.TestCase):
         self.assertEqual((e["end"], e["end_verified"], e["note"]), ("23:00", True, "new note"))
 
     def test_keeps_window_times(self):
-        out, _, _ = self.run_merge([], {"events": [prop("a", "2026-10-25", window_start="22:15", window_end="23:45")]})
-        self.assertEqual(out["events"][0]["window_end"], "23:45")
+        out, _, _ = self.run_merge([], {"events": [prop("a", "2026-10-25", category="Convention", start="",
+                                                        window_start="16:00", window_end="18:30")]})
+        self.assertEqual(out["events"][0]["window_end"], "18:30")
 
     def test_unverified_end_is_blanked(self):
         out, _, _ = self.run_merge([], {"events": [prop("a", "2026-10-25", end="23:00")]})
@@ -113,6 +114,37 @@ class Merge(unittest.TestCase):
         for e in data["events"]:
             cleaned, err = up.clean(dict(e, confirmed=True))
             self.assertIsNone(err, e["id"])
+
+
+class Windows(unittest.TestCase):
+    def win(self, **kw):
+        e = up.apply_window(ev("x", "2026-12-03", **kw))
+        return e["window_start"], e["window_end"], e["window"]
+
+    def test_stadium_concert_runs_past_midnight(self):
+        # Usher & Chris Brown, Hard Rock Stadium, 7:30 PM, no official end: crowd leaves 11:30 PM to 2 AM
+        self.assertEqual(self.win(start="19:30", venue="Hard Rock Stadium", title="Usher & Chris Brown"),
+                         ("23:30", "02:00", "11:30 PM–2:00 AM"))
+
+    def test_arena_concert(self):
+        self.assertEqual(self.win(start="20:30"), ("00:00", "02:00", "12:00–2:00 AM"))
+
+    def test_official_end_used(self):
+        self.assertEqual(self.win(start="20:00", end="23:00", end_verified=True)[:2], ("23:00", "01:00"))
+
+    def test_sports_by_sport(self):
+        self.assertEqual(self.win(category="Sports", title="Miami HEAT vs Bulls", start="19:30")[:2], ("22:00", "23:30"))
+        self.assertEqual(self.win(category="Sports", title="Haiti vs Jamaica friendly", venue="Chase Stadium",
+                                  start="20:00")[:2], ("21:55", "23:25"))
+        self.assertEqual(self.win(category="Sports", title="Dolphins vs Bills", start="13:00")[:2], ("16:15", "17:45"))
+
+    def test_club_closing_time(self):
+        self.assertEqual(self.win(category="Festival", start="16:00", end="04:00", end_verified=True)[:2],
+                         ("04:00", "05:00"))
+
+    def test_festival_without_closing_keeps_research(self):
+        self.assertEqual(self.win(category="Festival", start="", window_start="15:00", window_end="23:00")[:2],
+                         ("15:00", "23:00"))
 
 
 class Alerts(unittest.TestCase):

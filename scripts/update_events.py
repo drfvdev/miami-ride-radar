@@ -20,6 +20,9 @@ Rules
 - Date changes on an existing id are recorded as reschedules; cancellations remove the
   listing. Both are queued in alerts/state.json so the next alert email reports them.
 - Past events are dropped and updated_at is always set.
+- Pickup windows for concerts, sports and closing-time events are computed here
+  (pickup_window) from the official end or an estimated end, so they cover the crowd
+  actually leaving instead of the scheduled finish.
 """
 import argparse
 import json
@@ -46,6 +49,87 @@ ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 def last_day(e):
     return max(e.get("date_end") or e["date"], e.get("end_date") or e["date"], e["date"])
+
+
+# ---------- pickup windows ----------
+# Estimated length of a game by sport (start to final whistle), in minutes
+SPORT_LENGTH = [
+    (r"heat|nba|basketball", 150),
+    (r"dolphins|nfl", 195),
+    (r"hurricanes|cfp|bowl|ncaa|college football|fiu", 210),
+    (r"inter miami|soccer|futbol|fútbol|friendly|concacaf|gold cup|copa|fifa|mls|national team|\bfc\b|\bcf\b", 115),
+    (r"marlins|mlb|baseball", 180),
+    (r"panthers|nhl|hockey", 165),
+    (r"ufc|boxing|wrestling|aew|wwe|fight", 210),
+]
+STADIUMS = r"hard rock stadium|loandepot|chase stadium|fiu stadium|orange bowl"
+CLOSING_KINDS = r"festival|club|nightlife|party"
+
+
+def mins(hhmm):
+    h, m = map(int, hhmm.split(":"))
+    return h * 60 + m
+
+
+def hhmm_of(total):
+    total %= 1440
+    return f"{total // 60:02d}:{total % 60:02d}"
+
+
+def clock_text(a, b):
+    """'10:15–11:45 PM' or '11:30 PM–1:30 AM' from minutes since midnight."""
+    def part(t):
+        t %= 1440
+        return f"{(t // 60) % 12 or 12}:{t % 60:02d}", "AM" if t < 720 else "PM"
+    (ta, pa), (tb, pb) = part(a), part(b)
+    return f"{ta}–{tb} {pb}" if pa == pb else f"{ta} {pa}–{tb} {pb}"
+
+
+def pickup_window(e):
+    """(window_start, window_end, window_text, window_type) for when the crowd leaves, or None.
+
+    Sports: final whistle to 1.5 h after. Concerts and shows: expected end (official, or
+    at least 11:30 PM for evening shows) to 2 h after, 2.5 h at stadiums. Festivals, clubs
+    and parties: official closing time to 1 h after. Conventions and anything without a
+    usable time keep the researched window.
+    """
+    text = " ".join([e.get("category", ""), e.get("title", ""), e.get("venue", "")]).lower()
+    cat = e.get("category", "").lower()
+    official = e.get("end_verified") and e.get("end")
+    start = mins(e["start"]) if e.get("start") else None
+    if cat == "sports":
+        if official:
+            end = mins(e["end"])
+        elif start is not None:
+            end = start + next((n for pat, n in SPORT_LENGTH if re.search(pat, text)), 180)
+        else:
+            return None
+        after = 90
+    elif cat in ("concert", "special event") or re.search(r"concert|tour|show", text):
+        if official:
+            end = mins(e["end"])
+        elif start is not None:
+            end = start + 210
+            if start >= 17 * 60:
+                end = max(end, 23 * 60 + 30)
+        else:
+            return None
+        after = 150 if re.search(STADIUMS, text) else 120
+    elif re.search(CLOSING_KINDS, text) and official:
+        end, after = mins(e["end"]), 60
+    else:
+        return None
+    if start is not None and end < start:  # official end after midnight
+        end += 1440
+    kind = "estimate from official end time" if official else "estimate: crowd exit after expected end"
+    return hhmm_of(end), hhmm_of(end + after), clock_text(end, end + after), kind
+
+
+def apply_window(e):
+    w = pickup_window(e)
+    if w:
+        e["window_start"], e["window_end"], e["window"], e["window_type"] = w
+    return e
 
 
 def norm(s):
@@ -155,6 +239,11 @@ def merge(feed, proposals, today, now):
             if not rescheduled:
                 log.append(f"updated: {e['id']}")
 
+    for e in current.values():
+        before = (e.get("window_start"), e.get("window_end"))
+        apply_window(e)
+        if (e.get("window_start"), e.get("window_end")) != before and e["id"] not in seen:
+            log.append(f"window recomputed: {e['id']} -> {e['window']}")
     events = sorted(current.values(), key=lambda x: (x["date"], x.get("start") or "99:99", x["id"]))
     out = {"updated_at": now.isoformat(timespec="seconds"),
            "timezone": feed.get("timezone", "America/New_York"),

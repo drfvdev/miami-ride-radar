@@ -54,9 +54,10 @@ A pickup window is an estimate, never a verified departure time or an earnings p
 
 Two parts, each with one job:
 
-1. **Daily research (Claude cloud routine).** The routine [Miami Ride Radar daily event update](https://claude.ai/code/routines/trig_01MopH7XRWWHsRKJi1KRtWdb) runs every day at 12:03 UTC (8:03 AM Miami in daylight time, 7:03 AM in standard time) in the claude.ai cloud. Your Mac does not need to be on. It follows [`scripts/RESEARCH.md`](scripts/RESEARCH.md): it researches Miami-Dade events for the next 14 days on official sites, writes its findings as proposals, and runs [`scripts/update_events.py`](scripts/update_events.py), which:
+1. **Daily research (Claude cloud routine).** The routine [Miami Ride Radar daily event update](https://claude.ai/code/routines/trig_01MopH7XRWWHsRKJi1KRtWdb) runs every day at 12:03 UTC (8:03 AM Miami in daylight time, 7:03 AM in standard time) in the claude.ai cloud. Your Mac does not need to be on. It follows [`scripts/RESEARCH.md`](scripts/RESEARCH.md): it works through a checklist of every major venue in Miami-Dade and Broward (stadiums, arenas, amphitheaters, clubs, the convention center), ticket sites, international soccer (including Haiti and other national-team friendlies) and Haitian, Caribbean and Latin community events. It covers events of roughly 5,000+ people in the next 14 days and stadium-size events up to 60 days out, confirms each on an official or primary ticket page, writes its findings as proposals, and runs [`scripts/update_events.py`](scripts/update_events.py), which:
    - accepts only proposals marked confirmed on an `https://` official source
    - keeps official end times (`end_verified`) separate from estimated pickup windows, and never replaces a verified end time with an unverified one
+   - computes pickup windows for when the crowd actually leaves: sports from the expected final whistle to 1.5 h after; concerts from the official end (or at least 11:30 PM for evening shows) to 2 h after, 2.5 h at stadiums; clubs and festivals from closing time to 1 h after
    - deduplicates by `id` (and by same title, date and venue)
    - never removes a listing just because research didn't find it again
    - handles cancellations (removed, with a notice) and reschedules (same `id`, new date, with a notice)
