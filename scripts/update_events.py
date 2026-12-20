@@ -66,22 +66,23 @@ def last_day(e):
     return max(e.get("date_end") or e["date"], e.get("end_date") or e["date"], e["date"])
 
 
-def still_running(e, now):
-    """True while an event dated yesterday still has its pickup window open this morning.
+def window_end_day(e):
+    """The earnings day (4 AM to 4 AM) in which the event's pickup window ends, as YYYY-MM-DD.
 
-    A club night dated Saturday whose window runs 5–6 AM (or Club Space 7–11 AM) must not be
-    dropped by a run at 4 or 8 AM on Sunday.
+    The site keeps an event listed (crossed out) through that whole earnings day, so the
+    updater must not drop it before then. Club Space dated Sat with a 7-11 AM window ends on
+    Sunday's earnings day, so it stays until Monday 4 AM. Events without window times fall
+    back to their last calendar day.
     """
+    day = last_day(e)
     ws, we = e.get("window_start"), e.get("window_end")
-    if not (ws and we) or now is None:
-        return False
+    if not (ws and we):
+        return day
     start = e.get("start") or ""
-    next_morning = we <= ws or (start and ws < start) or (not start and ws < "12:00")
-    if not next_morning:
-        return False
-    end = datetime.combine(date.fromisoformat(last_day(e)) + timedelta(days=1),
-                           datetime.strptime(we, "%H:%M").time(), tzinfo=TZ)
-    return now.astimezone(TZ) < end
+    next_morning = we <= ws or (start and ws < start) or (not start and ws < "05:00")
+    end = datetime.combine(date.fromisoformat(day) + timedelta(days=1 if next_morning else 0),
+                           datetime.strptime(we, "%H:%M").time())
+    return (end - timedelta(hours=DAY_ROLLOVER_HOURS)).date().isoformat()
 
 
 # ---------- pickup windows ----------
@@ -251,8 +252,7 @@ def merge(feed, proposals, today, now):
     notices = []
     current = {}
     for e in feed["events"]:
-        if last_day(e) < today_s and not (
-                last_day(e) == (today - timedelta(days=1)).isoformat() and still_running(e, now)):
+        if max(last_day(e), window_end_day(e)) < today_s:
             log.append(f"dropped past: {e['id']}")
             continue
         current.setdefault(e["id"], e)  # dedupe existing ids, first wins
@@ -278,8 +278,7 @@ def merge(feed, proposals, today, now):
             log.append(f"skipped duplicate proposal: {e['id']}")
             continue
         seen.add(e["id"])
-        if last_day(e) < today_s and not (
-                last_day(e) == (today - timedelta(days=1)).isoformat() and still_running(e, now)):
+        if max(last_day(e), window_end_day(e)) < today_s:
             log.append(f"skipped past proposal: {e['id']}")
             continue
         old = current.get(e["id"])

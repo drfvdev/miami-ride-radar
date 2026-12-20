@@ -203,20 +203,39 @@ class NightlifeWindows(unittest.TestCase):
         self.assertEqual((out["events"][0]["window_start"], out["events"][0]["window_end"]), ("03:00", "06:00"))
 
 
-class KeepUntilWindowEnds(unittest.TestCase):
-    def test_club_night_survives_until_its_window_ends(self):
-        space = ev("space", "2026-12-19", category="Nightlife", start="23:00", window="7:00–11:00 AM",
-                   window_start="07:00", window_end="11:00")
-        liv = ev("liv", "2026-12-19", category="Nightlife", start="23:30", window="5:00–6:00 AM",
-                 window_start="05:00", window_end="06:00")
-        game = ev("cfp", "2026-12-19", category="Sports", start="19:30", window="11:00 PM–12:30 AM",
-                  window_start="23:00", window_end="00:30")
-        at8 = datetime(2026, 12, 20, 8, 0, tzinfo=up.TZ)
-        out, _, _ = up.merge(feed(space, liv, game), {"events": []}, up.service_day(at8), at8)
-        self.assertEqual(ids(out), ["space"])
-        at11 = datetime(2026, 12, 20, 11, 5, tzinfo=up.TZ)
-        out, _, _ = up.merge(feed(space), {"events": []}, up.service_day(at11), at11)
-        self.assertEqual(ids(out), [])
+class KeepThroughWindowEarningsDay(unittest.TestCase):
+    """An event stays until the earnings day (4 AM to 4 AM) its pickup window ends in is over."""
+
+    def setUp(self):
+        self.space = ev("space", "2026-12-19", category="Nightlife", start="23:00", window="7:00–11:00 AM",
+                        window_start="07:00", window_end="11:00")
+        self.liv = ev("liv", "2026-12-19", category="Nightlife", start="23:30", window="5:00–6:00 AM",
+                      window_start="05:00", window_end="06:00")
+        self.e11 = ev("e11", "2026-12-19", category="Nightlife", start="", window="3:00–6:00 AM",
+                      window_start="03:00", window_end="06:00")
+        self.cfp = ev("cfp", "2026-12-19", category="Sports", start="19:30", window="11:00 PM–12:30 AM",
+                      window_start="23:00", window_end="00:30")
+        self.heat = ev("heat", "2026-12-19", category="Sports", start="18:00", window="8:30–10:00 PM",
+                       window_start="20:30", window_end="22:00")
+
+    def run_at(self, *when):
+        now = datetime(*when, tzinfo=up.TZ)
+        out, _, _ = up.merge(feed(self.space, self.liv, self.e11, self.cfp, self.heat), {"events": []},
+                             up.service_day(now), now)
+        return sorted(ids(out))
+
+    def test_sunday_runs_keep_morning_windows(self):
+        self.assertEqual(self.run_at(2026, 12, 20, 8, 0), sorted(["space", "liv", "e11"]))
+        self.assertEqual(self.run_at(2026, 12, 20, 12, 0), sorted(["space", "liv", "e11"]))
+        self.assertEqual(self.run_at(2026, 12, 21, 3, 59), sorted(["space", "liv", "e11"]))
+
+    def test_gone_after_monday_4am(self):
+        self.assertEqual(self.run_at(2026, 12, 21, 4, 0), [])
+
+    def test_night_windows_last_through_their_own_earnings_day(self):
+        self.assertEqual(self.run_at(2026, 12, 20, 3, 30), sorted(["space", "liv", "e11", "cfp", "heat"]))
+        self.assertEqual(up.window_end_day(self.cfp), "2026-12-19")
+        self.assertEqual(up.window_end_day(self.space), "2026-12-20")
 
 
 class SportsDedupe(unittest.TestCase):
