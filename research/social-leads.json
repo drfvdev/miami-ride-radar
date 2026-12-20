@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-12-20T00:15:00-05:00",
+  "generated_by": "Mac social-leads task",
+  "sources_checked": {"x": 10, "reddit": 5, "party_sites": 4},
+  "problems": [
+    "Reddit WebSearch site:reddit.com queries returned no current Reddit threads (only old mirrors and news pages)",
+    "posh.vip explore showed no Miami events; X page text returned only the top post per search",
+    "Run fired at 00:10 AM, before 7:45 AM, so the late-run step (adding events) was not done"
+  ],
+  "leads": [
+    {"kind": "upcoming", "title": "Dom Dolla presents Good Fortune (New Year's Eve)", "date": "2026-12-31", "venue": "Factory Town",
+     "what": "DICE Miami popular list shows Dom Dolla presents Good Fortune at Factory Town on Thu Dec 31, tickets from $205.50.",
+     "urls": ["https://dice.fm/browse/miami"], "seen_on": "dice"},
+    {"kind": "upcoming", "title": "Tape B at Factory Town", "date": "2027-01-01", "venue": "Factory Town",
+     "what": "DICE Miami popular list shows Tape B at Factory Town on Fri Jan 1, 2027, from $62.75.",
+     "urls": ["https://dice.fm/browse/miami"], "seen_on": "dice"},
+    {"kind": "upcoming", "title": "Charlotte de Witte", "date": "2027-01-02", "venue": "Factory Town",
+     "what": "DICE Miami popular list shows Charlotte de Witte at Factory Town on Sat Jan 2, 2027, from $59.99.",
+     "urls": ["https://dice.fm/browse/miami"], "seen_on": "dice"}
+  ]
+}
