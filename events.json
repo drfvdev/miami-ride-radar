@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T07:34:36-05:00",
+  "updated_at": "2026-12-20T08:10:06-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -440,6 +440,25 @@
       "window_end": "01:30"
     },
     {
+      "id": "e11even-2026-12-27",
+      "title": "E11EVEN — Sunday (Emkay)",
+      "date": "2026-12-27",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Downtown",
+      "venue": "E11EVEN Miami",
+      "address": "29 NE 11th St, Miami, FL 33132",
+      "priority": "Medium",
+      "window": "3:00–6:00 AM",
+      "window_start": "03:00",
+      "window_end": "06:00",
+      "window_type": "estimate: peak exit for a 24-hour venue",
+      "note": "E11EVEN open 24/7 (11miami.com); exit peak is an estimate.",
+      "source": "https://www.11miami.com"
+    },
+    {
       "id": "panthers-predators-dec28",
       "title": "Nashville Predators vs Florida Panthers",
       "date": "2026-12-28",
@@ -520,17 +539,37 @@
       "title": "The Countdown Miami NYE (Afrojack, Sean Paul, Mario)",
       "date": "2026-12-31",
       "start": "17:00",
-      "end": "",
-      "end_verified": false,
+      "end": "01:00",
+      "end_date": "2027-01-01",
+      "end_verified": true,
       "category": "Festival",
       "area": "Downtown",
       "venue": "Bayfront Park",
       "address": "301 N Biscayne Blvd, Miami, FL 33132",
       "priority": "High",
-      "window": "12:15-2:00 AM",
+      "window": "1:00–2:00 AM",
+      "window_type": "estimate from official end time",
+      "note": "Doors 5 PM, midnight fireworks, ends 1 AM per Bayfront Park events page.",
+      "source": "https://bayfrontparkmiami.com/events/",
+      "window_start": "01:00",
+      "window_end": "02:00"
+    },
+    {
+      "id": "dom-dolla-factory-town-2026-12-31",
+      "title": "Dom Dolla presents Good Fortune NYE (SG Lewis, Fcukers)",
+      "date": "2026-12-31",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Hialeah",
+      "venue": "Factory Town",
+      "address": "4800 NW 37th Ave, Miami, FL 33142",
+      "priority": "High",
+      "window": "1:00-3:00 AM",
       "window_type": "rough planning estimate",
-      "note": "Doors 5 PM, midnight fireworks, listing runs to 1 AM. Expect road closures around Bayfront Park; big surge after midnight.",
-      "source": "https://bayfrontparkmiami.com/events/"
+      "note": "NYE 5-hour set; listings disagree on start (9 vs 10 PM), no end published.",
+      "source": "https://www.miamiandbeaches.com/event/dom-dolla-miami-nye/43836"
     },
     {
       "id": "fontainebleau-nye-guetta-2026",
@@ -565,6 +604,23 @@
       "window_type": "rough planning estimate",
       "note": "NYE arena concert; start time not published on venue page (ticket slug suggests 10 PM, unverified).",
       "source": "https://www.amerantbankarena.com/events"
+    },
+    {
+      "id": "tape-b-factory-town-2027-01-01",
+      "title": "Tape B at Factory Town",
+      "date": "2027-01-01",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Hialeah",
+      "venue": "Factory Town",
+      "address": "4800 NW 37th Ave, Miami, FL 33142",
+      "priority": "Medium",
+      "window": "2:00-4:00 AM",
+      "window_type": "rough planning estimate",
+      "note": "Start about 10 PM per one listing; sources conflict.",
+      "source": "https://www.miamiandbeaches.com/event/tape-b/44088"
     },
     {
       "id": "panthers-canadiens-jan2",
@@ -603,6 +659,23 @@
       "source": "https://casino.hardrock.com/hollywood/entertainment",
       "window_start": "23:30",
       "window_end": "01:30"
+    },
+    {
+      "id": "charlotte-de-witte-factory-town-2027-01-02",
+      "title": "Charlotte de Witte at Factory Town",
+      "date": "2027-01-02",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Hialeah",
+      "venue": "Factory Town",
+      "address": "4800 NW 37th Ave, Miami, FL 33142",
+      "priority": "Medium",
+      "window": "2:00-4:00 AM",
+      "window_type": "rough planning estimate",
+      "note": "Techno headliner; start 9-10 PM per listings (unconfirmed).",
+      "source": "https://www.miamiandbeaches.com/event/charlotte-de-witte/44087"
     },
     {
       "id": "bills-dolphins-2027-jan3",
