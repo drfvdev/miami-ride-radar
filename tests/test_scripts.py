@@ -116,6 +116,46 @@ class Merge(unittest.TestCase):
             self.assertIsNone(err, e["id"])
 
 
+class Coverage(unittest.TestCase):
+    def test_lists_missing_items(self):
+        cov = {k: "checked" for k in up.CHECKLIST if k != "soccer-haiti"}
+        self.assertEqual(up.missing_coverage({"coverage": cov}), ["soccer-haiti"])
+        self.assertEqual(len(up.missing_coverage({})), len(up.CHECKLIST))
+
+    def test_refuses_without_coverage(self):
+        import tempfile, os
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump({"events": []}, f)
+        try:
+            self.assertEqual(up.main([f.name, "--dry-run"]), 2)
+        finally:
+            os.unlink(f.name)
+
+    def test_research_md_lists_every_key(self):
+        text = (ROOT / "scripts" / "RESEARCH.md").read_text()
+        self.assertEqual([k for k in up.CHECKLIST if f"`{k}`" not in text], [])
+
+
+class SportsDedupe(unittest.TestCase):
+    def test_same_venue_same_day_game_is_one_event(self):
+        old = ev("panthers-blues-dec21", "2026-12-21", category="Sports", start="", venue="Amerant Bank Arena",
+                 window="9:45-11:15 PM")
+        p = prop("panthers-blues-2026-12-21", "2026-12-21", category="Sports", start="19:00",
+                 title="St. Louis Blues vs Florida Panthers", venue="Amerant Bank Arena", window="")
+        out, _, log = up.merge(feed(old), {"events": [p]}, TODAY, NOW)
+        self.assertEqual(ids(out), ["panthers-blues-dec21"])
+        self.assertEqual(out["events"][0]["start"], "19:00")
+        self.assertEqual(out["events"][0]["window_start"], "21:45")
+
+    def test_window_optional_when_computable(self):
+        out, _, _ = up.merge(feed(), {"events": [prop("a", "2026-10-25", window="", window_type="")]}, TODAY, NOW)
+        self.assertEqual(out["events"][0]["window_start"], "23:30")
+
+    def test_no_window_and_no_time_rejected(self):
+        out, _, log = up.merge(feed(), {"events": [prop("a", "2026-10-25", start="", window="")]}, TODAY, NOW)
+        self.assertEqual(ids(out), [])
+
+
 class Windows(unittest.TestCase):
     def win(self, **kw):
         e = up.apply_window(ev("x", "2026-12-03", **kw))

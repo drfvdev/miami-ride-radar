@@ -6,6 +6,7 @@ Usage:
 
 proposals.json:
   {
+    "coverage": { "<checklist key>": "what was found", ... },   # every key in CHECKLIST
     "events": [ { ...event fields..., "confirmed": true } ],
     "cancellations": [ { "id": "...", "source": "https://...", "reason": "..." } ]
   }
@@ -16,7 +17,10 @@ Rules
 - A verified official end time is never replaced by an unverified one.
 - "end" is only kept when "end_verified" is true; pickup windows stay labeled as
   estimates ("estimate" or "unverified" must appear in window_type).
-- Events are deduplicated by id (and by same title + date + venue).
+- Events are deduplicated by id, by same title + date + venue, and for sports by same
+  date + venue (one game per venue per day); a duplicate can still fill a missing start time.
+- The proposals must report a result for every research checklist item (CHECKLIST), or
+  nothing is written. This stops a run from quietly skipping venues.
 - Date changes on an existing id are recorded as reschedules; cancellations remove the
   listing. Both are queued in alerts/state.json so the next alert email reports them.
 - Past events are dropped and updated_at is always set.
@@ -37,8 +41,17 @@ EVENTS = ROOT / "events.json"
 STATE = ROOT / "alerts" / "state.json"
 TZ = ZoneInfo("America/New_York")
 
-REQUIRED = ["id", "title", "date", "category", "area", "venue", "address",
-            "priority", "window", "window_type", "source"]
+REQUIRED = ["id", "title", "date", "category", "area", "venue", "address", "priority", "source"]
+
+# Every research run must say what it found for each of these (see scripts/RESEARCH.md)
+CHECKLIST = [
+    "league-feeds", "kaseya-center", "hard-rock-stadium", "chase-stadium", "loandepot-park",
+    "fiu-stadium", "amerant-bank-arena", "watsco-center", "bayfront-park", "hard-rock-live",
+    "fillmore", "arsht-center", "knight-center", "miami-beach-bandshell", "mana-wynwood",
+    "convention-center", "nightlife", "festivals", "ticketmaster", "seatgeek", "songkick",
+    "soccer-haiti", "soccer-concacaf", "soccer-latin-friendlies", "community-haitian",
+    "community-caribbean", "community-latin", "weekend-guides", "existing-events",
+]
 FIELDS = ["id", "title", "date", "date_end", "start", "end", "end_date", "end_verified",
           "category", "area", "venue", "address", "priority", "window", "window_start",
           "window_end", "window_type", "note", "source"]
@@ -136,6 +149,18 @@ def norm(s):
     return re.sub(r"[^a-z0-9]", "", (s or "").lower())
 
 
+def same_event(a, b):
+    """Same listing under a different id: same title, date and venue, or a game at the same venue that day."""
+    if a["date"] != b["date"] or norm(a["venue"]) != norm(b["venue"]):
+        return False
+    return norm(a["title"]) == norm(b["title"]) or (a["category"] == b["category"] == "Sports")
+
+
+def missing_coverage(proposals):
+    cov = proposals.get("coverage") or {}
+    return [k for k in CHECKLIST if not str(cov.get(k, "")).strip()]
+
+
 def clean(p):
     """Return (event, error). Normalizes a proposal into the feed schema."""
     if p.get("confirmed") is not True:
@@ -162,6 +187,8 @@ def clean(p):
         return None, "source must be an https URL"
     if e["priority"] not in ("High", "Medium"):
         return None, "priority must be High or Medium"
+    e.setdefault("window", "")
+    e["window_type"] = e.get("window_type") or "rough planning estimate"
     if not re.search(r"estimate|unverified", e["window_type"], re.I):
         return None, "window_type must say it is an estimate or unverified"
     e["end_verified"] = e.get("end_verified") is True and bool(TIME_RE.match(e.get("end") or ""))
@@ -169,6 +196,9 @@ def clean(p):
         e["end"] = ""
         e.pop("end_date", None)
     e.setdefault("note", "")
+    apply_window(e)
+    if not e["window"]:
+        return None, "missing window (no start time or official end to compute one from)"
     return e, None
 
 
@@ -215,11 +245,13 @@ def merge(feed, proposals, today, now):
             continue
         old = current.get(e["id"])
         if old is None:
-            key = (norm(e["title"]), e["date"], norm(e["venue"]))
-            twin = next((x for x in current.values()
-                         if (norm(x["title"]), x["date"], norm(x["venue"])) == key), None)
+            twin = next((x for x in current.values() if same_event(x, e)), None)
             if twin:
-                log.append(f"skipped duplicate of {twin['id']}: {e['id']}")
+                if e.get("start") and not twin.get("start"):
+                    twin["start"] = e["start"]
+                    log.append(f"start time filled from {e['id']}: {twin['id']} {e['start']}")
+                else:
+                    log.append(f"skipped duplicate of {twin['id']}: {e['id']}")
                 continue
             current[e["id"]] = e
             log.append(f"added: {e['id']}")
@@ -256,11 +288,17 @@ def main(argv=None):
     ap.add_argument("proposals")
     ap.add_argument("--today")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--skip-coverage", action="store_true", help="for manual fixes only")
     a = ap.parse_args(argv)
     now = datetime.now(TZ)
     today = date.fromisoformat(a.today) if a.today else now.date()
     feed = json.loads(EVENTS.read_text())
     proposals = json.loads(Path(a.proposals).read_text())
+    missing = missing_coverage(proposals)
+    if missing and not a.skip_coverage:
+        print("REFUSED: the proposals have no coverage result for: " + ", ".join(missing))
+        print("Research those checklist items (scripts/RESEARCH.md), add them to \"coverage\", and run again.")
+        return 2
     out, notices, log = merge(feed, proposals, today, now)
     print("\n".join(log) or "no changes")
     print(f"{len(out['events'])} events in feed; {len(notices)} new notices")

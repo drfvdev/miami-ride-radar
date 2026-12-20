@@ -10,45 +10,69 @@ expected.
 
 ## 1. Checklist: go through every item
 
-Fetch each venue's own events page. If it won't load or shows no data, search
-`"<venue>" events <month> <year>` and use what you find. Keep a one-line result per item for your summary:
-"checked, N events", "page blocked, used search", and so on.
+Each item has a key in backticks. Your proposals must include a `coverage` entry for **every** key
+saying what you found ("checked venue page: 3 events, 1 new", "page blocked, searched instead: nothing in
+range"). `update_events.py` refuses to write anything if a key is missing, so finish the list. Use parallel
+subagents for groups of items if that helps.
 
-**Stadiums and arenas**
-- Kaseya Center (kaseyacenter.com/events): HEAT, concerts, shows
-- Hard Rock Stadium (hardrockstadium.com/events): Dolphins, Hurricanes, concerts, bowl games, soccer, F1 week
-- Chase Stadium, Fort Lauderdale (Inter Miami CF, international soccer friendlies)
-- loanDepot park (Marlins, concerts, soccer, WBC)
-- FIU Stadium / Pitbull Stadium
-- Amerant Bank Arena, Sunrise (Panthers, big concerts)
-- Watsco Center (UM basketball, shows)
+**Start with the league feeds** (`league-feeds`). Run:
 
-**Concert halls and outdoor stages**
-- FPL Solar Amphitheater at Bayfront Park, Bayfront Park events
-- Hard Rock Live / Seminole Hard Rock Hollywood (guitarhotel.com)
-- The Fillmore Miami Beach
-- Adrienne Arsht Center, James L. Knight Center
-- Miami Beach Bandshell, Mana Wynwood, Factory Town
+```bash
+python3 scripts/league_schedules.py > /tmp/sports.json
+```
 
-**Conventions and expos**
-- Miami Beach Convention Center (big expos, Art Basel, boat show)
+It pulls exact local home-game dates and start times for the HEAT, Dolphins, Hurricanes, Panthers,
+Inter Miami and Marlins from the leagues' schedule feeds. Copy its `events` into your proposals as they
+are: they are confirmed, and the pickup windows get computed. Use team websites only for teams listed in
+its `errors`.
+
+**Venues.** Fetch each venue's own events page. If it won't load or shows no data, search
+`"<venue>" events <month> <year>`, or try its Ticketmaster/Live Nation venue page.
+- `kaseya-center`: Kaseya Center (kaseyacenter.com/events). Concerts and shows; the HEAT come from the feed.
+- `hard-rock-stadium`: Hard Rock Stadium (hardrockstadium.com/events). Concerts, bowl games, soccer, F1 week.
+- `chase-stadium`: Chase Stadium, Fort Lauderdale. International soccer friendlies and concerts.
+- `loandepot-park`: loanDepot park. Concerts, soccer, World Baseball Classic.
+- `fiu-stadium`: FIU Stadium / Pitbull Stadium.
+- `amerant-bank-arena`: Amerant Bank Arena, Sunrise. Big concerts; the Panthers come from the feed.
+- `watsco-center`: Watsco Center.
+- `bayfront-park`: FPL Solar Amphitheater and other Bayfront Park events (bayfrontparkmiami.com/events).
+- `hard-rock-live`: Hard Rock Live / Seminole Hard Rock Hollywood (casino.hardrock.com/hollywood/entertainment).
+- `fillmore`: The Fillmore Miami Beach (via its Live Nation venue page).
+- `arsht-center`: Adrienne Arsht Center.
+- `knight-center`: James L. Knight Center.
+- `miami-beach-bandshell`: Miami Beach Bandshell.
+- `mana-wynwood`: Mana Wynwood and Factory Town.
+- `convention-center`: Miami Beach Convention Center. Big expos, Art Basel, boat show.
 
 **Nightlife and festivals**
-- Major ticketed nights at E11EVEN, LIV, Club Space, Story, M2 (New Year's Eve, holiday weekends, big-name DJs)
-- Festivals: Ultra, III Points, Rolling Loud, Art Basel week, Calle Ocho, Miami Carnival, Haitian Compas
-  Festival, Jazz in the Gardens, food and wine festivals, Orange Bowl events, New Year's Eve at Bayfront Park
+- `nightlife`: major ticketed nights at E11EVEN, LIV, Club Space, Story and M2 (New Year's Eve, holiday
+  weekends, big-name DJs).
+- `festivals`: Ultra, III Points, Rolling Loud, Art Basel week, Calle Ocho, Miami Carnival, Haitian Compas
+  Festival, Jazz in the Gardens, food and wine festivals, Orange Bowl events, New Year's Eve at Bayfront Park.
 
-**Searches (do all of them)**
-- `Ticketmaster Miami events <this week / next week>`, `SeatGeek Miami <month>`, `Songkick Miami <month>`
-- International soccer in Miami: `Haiti national team Miami`, `CONCACAF Miami <month> <year>`,
-  `<Colombia|Argentina|Brazil|Mexico|Venezuela|Honduras|Jamaica> friendly Miami <year>`, `Gold Cup Miami`
-- Community events: `Haitian concert Miami <month>`, `kompa Miami <month>`, `Caribbean festival Miami <month>`,
-  `Latin concert Miami <month>`, `reggaeton Miami <month>`
-- `biggest events Miami this weekend`, `Miami events next week` (Miami New Times, Time Out Miami, Secret Miami)
-- Cruise and port surges only when unusually large (Port Miami record days)
+**Ticket sites**
+- `ticketmaster`: `Ticketmaster Miami events <this week / next week>`
+- `seatgeek`: `SeatGeek Miami <month>`
+- `songkick`: `Songkick Miami <month>`
 
-Also re-check every event already in `events.json` dated in the next 14 days: is it still on, with the same
-date and start time? Has an official end time or curfew been published?
+**International soccer** (huge local crowds, often at Hard Rock Stadium, Chase Stadium, loanDepot park or FIU)
+- `soccer-haiti`: `Haiti national team Miami <month> <year>`, `Haiti match Miami`, `Grenadiers Miami`
+- `soccer-concacaf`: `CONCACAF Miami <month> <year>`, `Gold Cup Miami`, `Nations League Miami`
+- `soccer-latin-friendlies`: `<Colombia|Argentina|Brazil|Mexico|Venezuela|Honduras|Jamaica|El Salvador> friendly Miami <year>`
+
+**Community events**
+- `community-haitian`: `Haitian concert Miami <month>`, `kompa Miami <month>`, `konpa festival Miami`
+  (T-Vice, Carimi, Kreyol La, Harmonik, Klass, Nu-Look at Knight Center, Bayfront and Hard Rock Live)
+- `community-caribbean`: `Caribbean festival Miami <month>`, `soca reggae concert Miami <month>`
+- `community-latin`: `Latin concert Miami <month>`, `reggaeton Miami <month>`, `salsa bachata concert Miami`
+
+**Guides**
+- `weekend-guides`: `biggest events Miami this weekend`, `Miami events next week` (Miami New Times, Time Out
+  Miami, Secret Miami, miamiandbeaches.com)
+
+**Existing listings**
+- `existing-events`: re-check every event already in `events.json` dated in the next 14 days. Is it still
+  on, with the same date and start time? Has an official end time or curfew been published?
 
 ## 2. When an event counts as confirmed
 
@@ -67,6 +91,7 @@ Write `/tmp/proposals.json` (outside the repo):
 
 ```json
 {
+  "coverage": { "league-feeds": "12 games, 0 errors", "kaseya-center": "checked: 2 concerts, 1 new", "...": "..." },
   "events": [ {
     "id": "kebab-case-unique-id",          // reuse the existing id when updating an event
     "title": "...", "date": "YYYY-MM-DD", "date_end": "YYYY-MM-DD (multi-day only)",
@@ -122,5 +147,5 @@ events when `events.json` changes.
 Finish with a short summary:
 - events added, updated, cancelled or rescheduled
 - events skipped, and why
-- one line per checklist item
 - the commit hash
+- one line per checklist item (your `coverage`)
