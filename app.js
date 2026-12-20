@@ -295,7 +295,7 @@ function renderFreshness(){
   return;
  }
  const label = new Intl.DateTimeFormat("en-US",{timeZone:TZ,month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(d);
- $("#footerUpdated").textContent = "Listings last updated "+label+".";
+ $("#footerUpdated").textContent = "Listings last changed "+label+"."+(typeof checkLabel==="function" && checkLabel() ? " "+checkLabel()+"." : "");
  const hours = (now-d.getTime())/HOUR;
  if(hours > STALE_AFTER_HOURS) showNotice("Listings may be out of date","Last updated "+label+" ("+Math.floor(hours/24)+" days ago). Confirm times on the official event pages before driving.");
  else $("#feedNotice").hidden = true;
@@ -552,8 +552,8 @@ function computeRadar(){
    +'<span class="t-st st-'+cls+'"><i></i>'+esc(label)+'</span></button></li>';
  }).join("") : '<li class="t-empty">No targets in this range. Try Next 7 days.</li>';
  radarFinal = radarMessage(sets);
- $("#rdrSys").textContent = liveGames ? plural(liveGames,"game")+" live" : "Researched "+(agoLabel()||"…");
- $("#radarSub").textContent = (updatedAt ? "Listings researched "+agoLabel()+" · " : "")+"Countdowns and game scores live · Miami time";
+ $("#rdrSys").textContent = liveGames ? plural(liveGames,"game")+" live" : checkLabel() || "Researched "+(agoLabel()||"…");
+ $("#radarSub").textContent = [checkLabel(), updatedAt ? "Last change "+agoLabel() : "", "Countdowns and game scores live"].filter(Boolean).join(" · ");
  if(scanDone) setReadout(radarFinal,false);
  renderLock();
  if(reduceMotion.matches) drawFrame(performance.now());
@@ -909,6 +909,32 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)stopRadar()
 syncRangeButtons();
 
 
+// ---------- Quick-check status (script check every 15 min, about 2 PM–4 AM) ----------
+const STATUS_URL = "https://raw.githubusercontent.com/drfvdev/miami-ride-radar/status/status.json";
+let checkStatus = null;
+async function loadStatus(){
+ try{
+  const r = await fetch(STATUS_URL+"?t="+Math.floor(Date.now()/60000),{cache:"no-store"});
+  if(!r.ok) return;
+  const j = await r.json(), t = Date.parse(j.checked_at);
+  if(isNaN(t)) return;
+  const prev = checkStatus?.at;
+  checkStatus = {at:t, ok:j.ok!==false};
+  if(prev!==t){computeRadar();renderFreshness()}
+  // A quick check that changed listings: pick them up (Pages needs a minute to publish)
+  if(j.events_changed && t > lastLoad - 60000) setTimeout(load,90000);
+ }catch{}
+}
+function checkLabel(){
+ if(!checkStatus) return "";
+ const m = Math.max(0,Math.round((Date.now()-checkStatus.at)/60000));
+ if(m <= 40) return "Checked "+(m<1?"just now":m+" min ago")+(checkStatus.ok?"":" · a source didn't answer");
+ const h = Number(new Intl.DateTimeFormat("en-US",{timeZone:TZ,hour:"numeric",hourCycle:"h23"}).format(new Date()));
+ return h>=4 && h<14 ? "Next check 2 PM" : "Last check "+(m<120?m+" min":Math.round(m/60)+"h")+" ago";
+}
+setInterval(()=>{if(!document.hidden)loadStatus()},5*60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadStatus()});
+
 // ---------- Live game status ----------
 // ESPN's public scoreboard (no key, open to browsers). Games at local venues are matched by venue
 // and date; when a game goes final while the app is open, the pickup window restarts from that moment.
@@ -1026,7 +1052,7 @@ async function load(){
   now = Date.now();today = drivingDay(now);
   events = sorted(payload.events.filter(e=>e.date && e.title).map(e=>{const w = parseWindow(e), old = events.find(x=>x.id===e.id), L = old?._live;return {...e,_win:L?.finalAt?{start:L.finalAt,end:L.finalAt+90*60000}:w,_est:w,_live:L}}).filter(current));
   updatedAt = payload.updated_at||"";
-  buildFilters();render();pollLive();
+  buildFilters();render();pollLive();loadStatus();
   if(pendingEventId){showDetail(pendingEventId);pendingEventId = ""}
  }catch(err){
   if(!events.length){
