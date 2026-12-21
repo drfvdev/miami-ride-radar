@@ -16,6 +16,21 @@
       "start_off_min": -45,
       "end_off_min": 45,
       "note": "Old rule; this zone set the current sports rule."
+    },
+    {
+      "event": "heat-bulls-2026",
+      "date": "2026-12-21",
+      "venue": "Kaseya Center",
+      "category": "Sports",
+      "app": "Lyft",
+      "amount": "$5",
+      "event_start": "19:30",
+      "start": "21:15",
+      "end": "00:15",
+      "our_start": "21:15",
+      "our_end": "00:15",
+      "start_off_min": 0,
+      "end_off_min": 0
     }
   ]
 }
