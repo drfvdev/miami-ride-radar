@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T08:08:24-05:00",
+  "updated_at": "2026-12-21T13:09:07-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -459,6 +459,25 @@
       "source": "https://www.clubspace.com/events"
     },
     {
+      "id": "liv-2026-12-29",
+      "title": "LIV — Tiësto",
+      "date": "2026-12-29",
+      "start": "23:30",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Miami Beach",
+      "venue": "LIV",
+      "address": "4441 Collins Ave, Miami Beach, FL 33140",
+      "priority": "Medium",
+      "window": "5:00–6:00 AM",
+      "window_start": "05:00",
+      "window_end": "06:00",
+      "window_type": "estimate: LIV usual 5 AM close, not confirmed for this night",
+      "note": "LIV at Fontainebleau, 11:30 PM start per miamiandbeaches.com listing; Collins Ave pickups.",
+      "source": "https://www.miamiandbeaches.com/event/tiesto/44204"
+    },
+    {
       "id": "panthers-sabres-dec30",
       "title": "Buffalo Sabres vs Florida Panthers",
       "date": "2026-12-30",
@@ -495,6 +514,25 @@
       "window_type": "estimate: peak exit for a 24-hour venue",
       "note": "Club Space opens 11 PM and 'closes when it closes' (clubspace.com); crowds leave from sunrise to late morning. Window is an estimate.",
       "source": "https://www.clubspace.com/events"
+    },
+    {
+      "id": "e11even-2026-12-30",
+      "title": "E11EVEN — Nelly (live)",
+      "date": "2026-12-30",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Downtown",
+      "venue": "E11EVEN Miami",
+      "address": "29 NE 11th St, Miami, FL 33132",
+      "priority": "Medium",
+      "window": "3:00–6:00 AM",
+      "window_start": "03:00",
+      "window_end": "06:00",
+      "window_type": "estimate: peak exit for a 24-hour venue",
+      "note": "E11EVEN open 24/7 (11miami.com); Nelly live; exit peak is an estimate.",
+      "source": "https://www.11miami.com"
     },
     {
       "id": "countdown-miami-nye-2026",
@@ -555,6 +593,25 @@
       "source": "https://www.clubspace.com/events"
     },
     {
+      "id": "liv-2026-12-31",
+      "title": "LIV — NYE (Adriatique)",
+      "date": "2026-12-31",
+      "start": "23:30",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Miami Beach",
+      "venue": "LIV",
+      "address": "4441 Collins Ave, Miami Beach, FL 33140",
+      "priority": "Medium",
+      "window": "5:00–6:00 AM",
+      "window_start": "05:00",
+      "window_end": "06:00",
+      "window_type": "estimate: LIV usual 5 AM close, not confirmed for this night",
+      "note": "LIV at Fontainebleau, 11:30 PM start per miamiandbeaches.com listing; Collins Ave pickups.",
+      "source": "https://www.miamiandbeaches.com/event/adriatique/43668"
+    },
+    {
       "id": "dom-dolla-factory-town-2026-12-31",
       "title": "Dom Dolla presents Good Fortune NYE (SG Lewis, Fcukers)",
       "date": "2026-12-31",
@@ -570,6 +627,25 @@
       "window_type": "rough planning estimate",
       "note": "NYE 5-hour set; listings disagree on start (9 vs 10 PM), no end published.",
       "source": "https://www.miamiandbeaches.com/event/dom-dolla-miami-nye/43836"
+    },
+    {
+      "id": "e11even-2026-12-31",
+      "title": "E11EVEN — NYE 2027 ft. T.I.",
+      "date": "2026-12-31",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Downtown",
+      "venue": "E11EVEN Miami",
+      "address": "29 NE 11th St, Miami, FL 33132",
+      "priority": "Medium",
+      "window": "3:00–6:00 AM",
+      "window_start": "03:00",
+      "window_end": "06:00",
+      "window_type": "estimate: peak exit for a 24-hour venue",
+      "note": "E11EVEN open 24/7 (11miami.com); NYE with T.I.; exit peak is an estimate.",
+      "source": "https://www.11miami.com"
     },
     {
       "id": "fontainebleau-nye-guetta-2026",
@@ -623,6 +699,25 @@
       "window_type": "estimate: peak exit for a 24-hour venue",
       "note": "Club Space opens 11 PM and 'closes when it closes' (clubspace.com); crowds leave from sunrise to late morning. Window is an estimate.",
       "source": "https://www.clubspace.com/events"
+    },
+    {
+      "id": "e11even-2027-01-01",
+      "title": "E11EVEN — Afrojack",
+      "date": "2027-01-01",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Downtown",
+      "venue": "E11EVEN Miami",
+      "address": "29 NE 11th St, Miami, FL 33132",
+      "priority": "Medium",
+      "window": "3:00–6:00 AM",
+      "window_start": "03:00",
+      "window_end": "06:00",
+      "window_type": "estimate: peak exit for a 24-hour venue",
+      "note": "E11EVEN open 24/7 (11miami.com); Afrojack; exit peak is an estimate.",
+      "source": "https://www.11miami.com"
     },
     {
       "id": "tape-b-factory-town-2027-01-01",
