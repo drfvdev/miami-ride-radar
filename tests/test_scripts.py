@@ -486,6 +486,11 @@ class BonusAlert(unittest.TestCase):
         self.assertEqual(self.zone("$4 bonus at Factory Town from 1 AM, Jan 1 to 4 AM, Jan 1")[1:4],
                          ("2026-12-31", "01:00", "04:00"))
 
+    def test_which_app(self):
+        self.assertEqual(self.b.which_app("auto", self.LYFT), "Lyft")
+        self.assertEqual(self.b.which_app("auto", "Uber: earn more"), "Uber")
+        self.assertEqual(self.b.which_app("auto", "bonus tonight"), "Lyft or Uber")
+
     def test_unclear_text_is_unread(self):
         for t in ["", "Your passenger is outside", "Bonus at Kaseya Center tonight", "Bonus at the airport 5 PM to 7 PM",
                   "Bonus at Kaseya Center and Bayfront Park 5 PM to 7 PM", "Bonus at Kaseya Center 5 PM to 5 PM"]:

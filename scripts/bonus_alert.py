@@ -99,6 +99,16 @@ def parse(text, today):
             "amount": "$" + money.group(1) if money else ""}
 
 
+def which_app(given, text):
+    """The phone sends app=auto; tell the app from the wording when possible."""
+    both = f"{given} {text}".lower()
+    if "uber" in both:
+        return "Uber"
+    if "lyft" in both or "pickup within the zone" in both:
+        return "Lyft"
+    return "Lyft or Uber"
+
+
 def span(start, end):
     """Minutes since the earnings day's midnight, so times after midnight sort last."""
     a, b = up.mins(start), up.mins(end)
@@ -169,7 +179,7 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     inputs = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()).get("inputs") or {}
-    app = "Uber" if "uber" in str(inputs.get("app", "")).lower() else "Lyft"
+    app = which_app(str(inputs.get("app", "")), str(inputs.get("text", "")))
     now = datetime.now(up.TZ)
     today = up.service_day(now)
     zone = parse(str(inputs.get("text", ""))[:2000], today)
