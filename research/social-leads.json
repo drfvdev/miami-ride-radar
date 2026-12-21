@@ -1,21 +1,38 @@
 {
-  "generated_at": "2026-12-20T00:15:00-05:00",
+  "generated_at": "2026-12-21T06:34:33-05:00",
   "generated_by": "Mac social-leads task",
-  "sources_checked": {"x": 10, "reddit": 5, "party_sites": 4},
+  "sources_checked": {
+    "x": 10,
+    "reddit": 5,
+    "party_sites": 4
+  },
   "problems": [
     "Reddit WebSearch site:reddit.com queries returned no current Reddit threads (only old mirrors and news pages)",
-    "posh.vip explore showed no Miami events; X page text returned only the top post per search",
-    "Run fired at 00:10 AM, before 7:45 AM, so the late-run step (adding events) was not done"
+    "X searches showed no qualifying upcoming events or exit-time reports; only the first screens of each search were read",
+    "posh.vip showed only its featured carousel; its Miami listing said 'No events found'"
   ],
   "leads": [
-    {"kind": "upcoming", "title": "Dom Dolla presents Good Fortune (New Year's Eve)", "date": "2026-12-31", "venue": "Factory Town",
-     "what": "DICE Miami popular list shows Dom Dolla presents Good Fortune at Factory Town on Thu Dec 31, tickets from $205.50.",
-     "urls": ["https://dice.fm/browse/miami"], "seen_on": "dice"},
-    {"kind": "upcoming", "title": "Tape B at Factory Town", "date": "2027-01-01", "venue": "Factory Town",
-     "what": "DICE Miami popular list shows Tape B at Factory Town on Fri Jan 1, 2027, from $62.75.",
-     "urls": ["https://dice.fm/browse/miami"], "seen_on": "dice"},
-    {"kind": "upcoming", "title": "Charlotte de Witte", "date": "2027-01-02", "venue": "Factory Town",
-     "what": "DICE Miami popular list shows Charlotte de Witte at Factory Town on Sat Jan 2, 2027, from $59.99.",
-     "urls": ["https://dice.fm/browse/miami"], "seen_on": "dice"}
+    {
+      "kind": "upcoming",
+      "title": "New Year's Eve 2027 @ Sagamore Miami South Beach w/ Galantis",
+      "date": "2026-12-31",
+      "venue": "The Sagamore Hotel South Beach",
+      "what": "Posh featured listing shows Galantis playing New Year's Eve at the Sagamore Hotel South Beach, Thu Dec 31, 8pm - 2am, $35.",
+      "urls": [
+        "https://posh.vip/explore?location=Miami"
+      ],
+      "seen_on": "posh"
+    },
+    {
+      "kind": "upcoming",
+      "title": "RESISTANCE - CamelPhat",
+      "date": "2027-01-02",
+      "venue": "M2 Miami",
+      "what": "DICE Miami popular list shows RESISTANCE - CamelPhat at M2 Miami on Sat Jan 2, 2027, $59.95.",
+      "urls": [
+        "https://dice.fm/browse/miami"
+      ],
+      "seen_on": "dice"
+    }
   ]
 }
