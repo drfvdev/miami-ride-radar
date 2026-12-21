@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T13:09:07-05:00",
+  "updated_at": "2026-12-21T13:20:40-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -55,9 +55,15 @@
       "window": "9:15 PM–12:15 AM",
       "window_start": "21:15",
       "window_end": "00:15",
-      "window_type": "estimate: crowd exit after expected end",
+      "window_type": "estimate from an official rideshare bonus zone",
       "note": "Kaseya Center weeknight game; doors 6 PM. Expect downtown traffic around Biscayne Blvd after the game.",
-      "source": "https://www.nba.com/heat/game/0022600414-bulls-vs-heat-miami-fl-12-21-2026"
+      "source": "https://www.nba.com/heat/game/0022600414-bulls-vs-heat-miami-fl-12-21-2026",
+      "bonus_zone": {
+        "start": "21:15",
+        "end": "00:15",
+        "app": "Lyft",
+        "source": "Lyft driver bonus notification reported by the driver, Dec 21, 2026: $5 per pickup in the Kaseya Center zone 9:15 PM-12:15 AM"
+      }
     },
     {
       "id": "heat-bulls-dec23-2026",
