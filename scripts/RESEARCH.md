@@ -242,3 +242,9 @@ events: the sports rule (45 min before the expected final whistle to 2 h 15 min 
 7:45-10:45 PM zone for HEAT vs Kings on Dec 20, 2026 (6 PM tipoff). Lyft's zone for
 HEAT vs Bulls on Dec 21, 2026 (7:30 PM tipoff) was 9:15 PM-12:15 AM, exactly what the rule had predicted. If a new report disagrees with the rule
 for a whole type of event, say so in the summary so the rule can be adjusted.
+
+The driver's iPhone now sends these alerts by itself (`scripts/bonus_alert.py`). In `research/quick-leads.json`,
+a lead of kind `bonus-zone` means Lyft or Uber expects a crowd at a venue where we list nothing: treat it as a
+probable missed event, search that venue and date first, and set the `bonus_zone` the lead gives.
+`research/bonus-log.json` compares each zone with our estimate; if one type of event is off in the same
+direction (20 minutes or more) three times, say so in the summary.

@@ -1,0 +1,21 @@
+{
+  "about": "Lyft/Uber bonus zones compared with our own pickup estimate. start_off_min/end_off_min: how many minutes later the official zone starts/ends than our estimate.",
+  "zones": [
+    {
+      "event": "heat-kings-2026",
+      "date": "2026-12-20",
+      "venue": "Kaseya Center",
+      "category": "Sports",
+      "app": "Lyft",
+      "amount": "$6",
+      "event_start": "18:00",
+      "start": "19:45",
+      "end": "22:45",
+      "our_start": "20:30",
+      "our_end": "22:00",
+      "start_off_min": -45,
+      "end_off_min": 45,
+      "note": "Old rule; this zone set the current sports rule."
+    }
+  ]
+}

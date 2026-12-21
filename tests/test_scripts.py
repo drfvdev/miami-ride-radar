@@ -460,3 +460,74 @@ class LyftCalibration(unittest.TestCase):
         again["window_type"] = "rough planning estimate"
         out, _, _ = up.merge({"events": [old]}, {"events": [again]}, date(2026, 12, 20), datetime.now(up.TZ))
         self.assertEqual(out["events"][0]["window"], "7:30–11:00 PM")
+
+
+class BonusAlert(unittest.TestCase):
+    TODAY = date(2026, 12, 21)
+    LYFT = ("Bonus available at Kaseya Center Get a $5 bonus for every pickup within the zone at Kaseya Center "
+            "from 9:15 PM, Dec 21 to 12:15 AM, Dec 22. Tap for details.")
+
+    def setUp(self):
+        import bonus_alert
+        self.b = bonus_alert
+
+    def zone(self, text):
+        z = self.b.parse(text, self.TODAY)
+        return z and (z["venue"], z["date"], z["start"], z["end"], z["amount"])
+
+    def test_real_lyft_wordings(self):
+        self.assertEqual(self.zone(self.LYFT), ("Kaseya Center", "2026-12-21", "21:15", "00:15", "$5"))
+        self.assertEqual(self.zone("$6 bonus for every pickup within the zone at Kaseya Center from 7:45 PM to "
+                                   "10:45 PM, Dec 20"), ("Kaseya Center", "2026-12-20", "19:45", "22:45", "$6"))
+
+    def test_other_wordings_and_year_end(self):
+        self.assertEqual(self.zone("Bonus at Hard Rock Stadium 9-11 PM tomorrow"),
+                         ("Hard Rock Stadium", "2026-12-22", "21:00", "23:00", ""))
+        self.assertEqual(self.zone("$4 bonus at Factory Town from 1 AM, Jan 1 to 4 AM, Jan 1")[1:4],
+                         ("2026-12-31", "01:00", "04:00"))
+
+    def test_unclear_text_is_unread(self):
+        for t in ["", "Your passenger is outside", "Bonus at Kaseya Center tonight", "Bonus at the airport 5 PM to 7 PM",
+                  "Bonus at Kaseya Center and Bayfront Park 5 PM to 7 PM", "Bonus at Kaseya Center 5 PM to 5 PM"]:
+            self.assertIsNone(self.zone(t), t)
+
+    def game(self, **kw):
+        g = ev("heat-bulls", "2026-12-21", title="Miami HEAT vs Bulls", category="Sports", venue="Kaseya Center", **kw)
+        return up.apply_window(g)
+
+    def test_saved_once_and_logged_against_our_estimate(self):
+        from datetime import datetime
+        now = datetime(2026, 12, 21, 14, tzinfo=up.TZ)
+        feed, log = {"events": [self.game(start="19:00")]}, {"zones": []}
+        z = self.b.parse(self.LYFT, self.TODAY)
+        self.assertEqual(self.b.apply(feed, log, z, "Lyft", now)[0], "saved")
+        self.assertEqual(feed["events"][0]["window"], "9:15 PM–12:15 AM")
+        self.assertEqual((log["zones"][0]["start_off_min"], log["zones"][0]["end_off_min"]), (30, 30))
+        self.assertEqual(self.b.apply(feed, log, z, "Lyft", now)[0], "already saved")
+        self.assertEqual(len(log["zones"]), 1)
+
+    def test_bonus_far_from_the_exit_is_not_attached(self):
+        z = self.b.parse(self.LYFT, self.TODAY)
+        self.assertIsNone(self.b.find_event([self.game(start="13:00")], z))
+        self.assertIsNone(self.b.find_event([], z))
+        show = self.game(start="19:00")
+        show["venue"] = "Hard Rock Live"
+        self.assertIsNone(self.b.find_event([show], dict(z, venue="LIV")))
+        self.assertIsNotNone(self.b.find_event([show], dict(z, venue="Hard Rock Live")))
+
+    def test_public_log_never_shows_the_text(self):
+        import contextlib, io, os, tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".json") as f:
+            json.dump({"inputs": {"text": "secret passenger words", "app": "Lyft"}}, f)
+            f.flush()
+            os.environ["GITHUB_EVENT_PATH"], old = f.name, os.environ.get("GITHUB_EVENT_PATH")
+            out = io.StringIO()
+            try:
+                with contextlib.redirect_stdout(out):
+                    code = self.b.main(["--dry-run"])
+            finally:
+                os.environ.pop("GITHUB_EVENT_PATH")
+                if old:
+                    os.environ["GITHUB_EVENT_PATH"] = old
+        self.assertEqual(code, 3)
+        self.assertNotIn("secret", out.getvalue())

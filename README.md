@@ -79,6 +79,10 @@ Two parts, each with one job:
 - Tests: `python3 -m unittest discover -s tests`
 - Preview alerts without sending: `python3 scripts/alerts.py day-before --dry-run`
 
+### Lyft/Uber bonus alerts from the driver's iPhone
+
+When Lyft or Uber sends a bonus notification, an iPhone automation (iOS 27) starts [`.github/workflows/bonus-alert.yml`](.github/workflows/bonus-alert.yml). [`scripts/bonus_alert.py`](scripts/bonus_alert.py) reads the venue and hours, finds the event that lets out then, and saves the zone as its `bonus_zone`, which overrides our estimate. [`research/bonus-log.json`](research/bonus-log.json) records how far off our estimate was. A zone with no matching event becomes a lead in `research/quick-leads.json`; an alert that can't be read is emailed to the owner. The notification text itself is never logged or committed, because this repo is public. The phone uses a GitHub token that can only start this repo's workflows (permission "Actions: write").
+
 ### Quick check every 15 minutes (no AI)
 
 [`.github/workflows/quick-check.yml`](.github/workflows/quick-check.yml) runs [`scripts/quick_check.py`](scripts/quick_check.py) every 15 minutes from about 2 PM to 4 AM Miami time (GitHub may delay scheduled runs). It reads only official, structured sources: the league schedule feeds (HEAT, Dolphins, Hurricanes, Panthers, Inter Miami, Marlins), kaseyacenter.com, and Live Nation's Kaseya Center and Hard Rock Live pages. It adds new shows in the next 14 days, fixes start times, and removes listings the official page marks cancelled or the league marks postponed, all through `update_events.py`'s rules. Amerant Bank Arena events (no start times on its page) and postponements go to `research/quick-leads.json` for the next AI research run. It commits to `main` only when something changed ("Quick check HH:MM: …") and then starts the alert workflow for new major events. Each run publishes `status.json` with `checked_at` to the `status` branch: https://raw.githubusercontent.com/drfvdev/miami-ride-radar/status/status.json
