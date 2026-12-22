@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T06:34:33-05:00",
+  "generated_at": "2026-12-22T06:35:20-05:00",
   "generated_by": "Mac social-leads task",
   "sources_checked": {
     "x": 10,
@@ -8,16 +8,27 @@
   },
   "problems": [
     "Reddit WebSearch site:reddit.com queries returned no current Reddit threads (only old mirrors and news pages)",
-    "X searches showed no qualifying upcoming events or exit-time reports; only the first screens of each search were read",
-    "posh.vip showed only its featured carousel; its Miami listing said 'No events found'"
+    "X: only the first 1-7 posts loaded per search were read (no further scrolling); no exit-time reports found",
+    "posh.vip explore page showed mostly non-Miami events; ra.co and shotgun.live first page only (through about Dec 27)"
   ],
   "leads": [
+    {
+      "kind": "upcoming",
+      "title": "Orchestra Miami New Year's Eve Celebration with AfroBeta",
+      "date": "2026-12-31",
+      "venue": "Collins Park Beachfront (between 21 and 22 streets), Miami Beach",
+      "what": "City of Miami Beach posts a free New Year's Eve celebration with Orchestra Miami and AfroBeta, Thursday, December 31, 8 PM - midnight (already in events.json).",
+      "urls": [
+        "https://x.com/search?q=Miami%20party%20tonight&f=top"
+      ],
+      "seen_on": "x"
+    },
     {
       "kind": "upcoming",
       "title": "New Year's Eve 2027 @ Sagamore Miami South Beach w/ Galantis",
       "date": "2026-12-31",
       "venue": "The Sagamore Hotel South Beach",
-      "what": "Posh featured listing shows Galantis playing New Year's Eve at the Sagamore Hotel South Beach, Thu Dec 31, 8pm - 2am, $35.",
+      "what": "Posh featured listing shows Galantis at the Sagamore Hotel South Beach, Thu Dec 31, 8pm - 2am, $35.",
       "urls": [
         "https://posh.vip/explore?location=Miami"
       ],
