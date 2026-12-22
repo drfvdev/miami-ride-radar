@@ -48,7 +48,7 @@ const miamiOffset = iso => {
 const miamiTime = (iso,minutes) => {const [y,mo,d] = iso.split("-").map(Number);return Date.UTC(y,mo-1,d,0,minutes) - miamiOffset(iso)*60000};
 const hhmm = s => /^\d{2}:\d{2}$/.test(s||"") ? Number(s.slice(0,2))*60+Number(s.slice(3)) : null;
 const duration = ms => {
-  const mins = Math.max(1,Math.round(ms/60000));
+  const mins = Math.max(1,Math.ceil(ms/60000));
   if(mins < 60) return mins+" min";
   const h = Math.floor(mins/60), m = mins%60;
   return h+"h"+(m?" "+m+"m":"");
@@ -84,8 +84,8 @@ function windowText(e){
 function status(e){
   const w = e._win, L = e._live;
   // Live score: a game still going is never "passed", however long it runs
-  if(L && L.late) return {key:"open", label:"Game on · "+L.detail+" · early leavers now, main wave at the final"};
-  if(L && L.state==="in" && (!w || now >= w.start-45*60000)) return {key:"soon", label:"Game on · "+L.detail+" · pickups at the final whistle"};
+  if(L && L.late) return {key:"open", label:"Game on · "+gameClock(e)+" · early leavers now, main wave at the final"};
+  if(L && L.state==="in" && (!w || now >= w.start-45*60000)) return {key:"soon", label:"Game on · "+gameClock(e)+" · pickups at the final whistle"};
   if(L && L.finalAt && w && now >= w.start && now < w.end) return {key:"open", label:"Final · pickup window open · "+duration(w.end-now)+" left"};
   if(!w) return null;
   if(now >= w.end) return {key:"done", label:"Window passed · crowds may still be leaving"};
@@ -94,7 +94,7 @@ function status(e){
   return null;
 }
 const windowLabel = e => e._live?.finalAt ? "Pickup window · from the live final" : /rough/i.test(e.window_type||"") ? "Pickup window · rough estimate" : "Pickup window · estimate";
-const statusLine = e => {const s = status(e);return s ? '<p class="status s-'+s.key+'">'+(s.key==="open"?'<i class="dot" aria-hidden="true"></i>':"")+esc(s.label)+'</p>' : ""};
+const statusLine = e => {const s = status(e);return s ? '<p class="status s-'+s.key+'">'+(s.key==="open"?'<i class="dot" aria-hidden="true"></i>':"")+'<span data-st="'+esc(e.id)+'">'+esc(s.label)+'</span></p>' : ""};
 
 // ---------- Event helpers ----------
 const esc = x => String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -109,7 +109,7 @@ const onToday = e => active(e,today) || (e.date < today && lastDay(e) >= today);
 const isHigh = e => e.priority === "High";
 // An official end earlier than the start (a 5 AM club close) is the next morning
 const endDay = e => e.end_date && e.end_date!==e.date ? e.end_date : (hhmm(e.end)!==null && hhmm(e.start)!==null && hhmm(e.end) < hhmm(e.start) ? nextDate(e.date,1) : "");
-const endHTML = e => e._live?.state==="in" ? esc(e._live.detail)+'<span class="official">Live</span>'
+const endHTML = e => e._live?.state==="in" ? '<span data-clock="'+esc(e.id)+'">'+esc(gameClock(e))+'</span><span class="official">Live</span>'
   : e._live?.finalAt ? esc(timeOf(e._live.finalAt))+'<span class="official">Live final</span>'
   : e._live?.state==="post" && e._live.detail ? esc(e._live.detail)+'<span class="official">Live score</span>'
   : e.end_verified && clock(e.end)
@@ -147,7 +147,7 @@ function card(e){
   +(isHigh(e)?'<span class="level level-high">High</span>':e.priority?'<span class="level">'+esc(e.priority)+'</span>':"")+'</div>'
   +'<h3><button type="button" class="title-link" data-event="'+esc(e.id)+'">'+esc(e.title)+'</button></h3>'
   +'<p class="opp-place">'+esc(e.venue)+' · '+esc(e.area||"Miami")+'</p>'
-  +'<dl class="facts"><div><dt>Starts</dt><dd>'+(clock(e.start)?esc(clock(e.start)):'<span class="unpublished">Not published</span>')+'</dd></div><div><dt>Ends</dt><dd>'+endHTML(e)+'</dd></div>'+runs+'</dl>'
+  +'<dl class="facts"><div><dt>Starts</dt><dd>'+(clock(e.start)?esc(clock(e.start)):'<span class="unpublished">Not published</span>')+'</dd></div><div><dt>'+(e._live?.state==="in"?"Game clock":"Ends")+'</dt><dd>'+endHTML(e)+'</dd></div>'+runs+'</dl>'
   +'<div class="actions">'+navButtons(e)
   +'<button type="button" class="btn btn-more" data-event="'+esc(e.id)+'" aria-label="Details for '+esc(e.title)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></article>';
 }
@@ -346,6 +346,7 @@ function showDetail(id){
  $("#sheetWindowNote").textContent = e.window_type ? e.window_type.charAt(0).toUpperCase()+e.window_type.slice(1) : "Planning estimate";
  $("#sheetStart").textContent = clock(e.start)||"Not published";
  $("#sheetEnd").innerHTML = endHTML(e);
+ $("#sheetEnd").previousElementSibling.textContent = e._live?.state==="in" ? "Game clock" : "Official end";
  $("#sheetLevel").textContent = e.priority ? e.priority : "Not rated";
  $("#sheetAddress").textContent = e.venue+(e.address?", "+e.address:"");
  $("#sheetNotes").textContent = e.note||"Check the official event page for road closures and pickup areas before driving.";
@@ -510,6 +511,7 @@ function radarSets(){
 }
 function shortStatus(e){
  const s = status(e);
+ if(e._live?.state==="in" && s && s.key!=="done") return [s.key,"Live · "+gameClock(e)];
  if(s?.key==="open") return ["open","Open · "+duration(e._win.end-now)+" left"];
  if(s?.key==="soon") return ["soon","In "+duration(e._win.start-now)];
  if(s?.key==="done") return ["done","Passed"];
@@ -550,7 +552,7 @@ function computeRadar(){
   return '<li><button type="button" class="tgt'+(cls==="done"?" is-done":"")+(key&&key===selectedKey?" is-sel":"")+'" '+(key?'data-target="'+esc(key)+'"':'data-event="'+esc(e.id)+'"')+'>'
    +'<span class="t-id">'+String(e._n).padStart(2,"0")+'</span>'
    +'<span class="t-main"><span class="t-title">'+esc(e.title)+'</span><span class="t-meta">'+esc(meta)+'</span></span>'
-   +'<span class="t-st st-'+cls+'"><i></i>'+esc(label)+'</span></button></li>';
+   +'<span class="t-st st-'+cls+'"><i></i><span data-short="'+esc(e.id)+'">'+esc(label)+'</span></span></button></li>';
  }).join("") : '<li class="t-empty">No targets in this range. Try Next 7 days.</li>';
  radarFinal = radarMessage(sets);
  $("#rdrSys").textContent = liveGames ? plural(liveGames,"game")+" live" : checkLabel() || "Researched "+(agoLabel()||"…");
@@ -602,7 +604,7 @@ function renderLock(){
   +'<button type="button" class="lk-x" id="lockClose" aria-label="Clear target"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'
   +b.items.map(e=>{const [cls,label] = shortStatus(e), w = windowText(e);
    return '<button type="button" class="lk-item" data-event="'+esc(e.id)+'"><span class="lk-title">'+esc(e.title)+'</span>'
-    +'<span class="lk-row"><span class="lk-win">'+esc(w.time+(w.day?" "+w.day:""))+'</span><span class="t-st st-'+cls+'"><i></i>'+esc(label)+'</span><span class="lk-more">Details</span></span></button>'}).join("")
+    +'<span class="lk-row"><span class="lk-win">'+esc(w.time+(w.day?" "+w.day:""))+'</span><span class="t-st st-'+cls+'"><i></i><span data-short="'+esc(e.id)+'">'+esc(label)+'</span></span><span class="lk-more">Details</span></span></button>'}).join("")
   +'<div class="actions lk-nav">'+navButtons(b.lead)+'</div>';
  card.hidden = false;
 }
@@ -952,46 +954,156 @@ function liveWin(fin,est){return {start:Math.min(fin,est?.start??fin), end:Math.
 // Last period of a game, when early leavers start heading out
 const LAST_PERIOD = {nba:4, nhl:3, nfl:4, "college-football":4, "mens-college-basketball":2, mlb:8};
 const latePeriod = (feed,p) => p >= (LAST_PERIOD[feed.split("/").pop()] ?? 2);
+
+// Game clock. The feed moves in steps (each play, 8-20 s apart) and never says whether the clock is
+// running. So the display counts down second by second towards the latest official reading and waits
+// there: it can never run ahead during a timeout, and there is no error to build up.
+const clocks = {};   // event id → {period, target, shown, at}
+const COUNTS_DOWN = /basketball|hockey|football\//;
+const CLOCK_RE = /^\s*\d+:\d{2}(?:\.\d+)?|^\s*\d{1,2}\.\d/;
+const fmtClock = sec => {const t = Math.max(0,Math.floor(sec+1e-6));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+const gameClock = e => {
+ const L = e._live, c = clocks[e.id];
+ return c && L?.state==="in" && CLOCK_RE.test(L.detail) ? L.detail.replace(CLOCK_RE,fmtClock(c.shown)) : L?.detail||"";
+};
+function stepClock(c,t){
+ const dt = (t-c.at)/1000, gap = c.shown-c.target;c.at = t;
+ // Level, corrected upwards, back from the background, or far behind: go straight to the official time
+ if(gap<=0 || gap>45 || dt>5 || dt<0) c.shown = c.target;
+ else c.shown = Math.max(c.target, c.shown-dt*Math.max(1,gap/10));
+}
+function setClock(e,feed,st){
+ const running = st.type?.state==="in" && COUNTS_DOWN.test(feed) && Number.isFinite(st.clock) && CLOCK_RE.test(st.type.shortDetail||"");
+ if(!running){delete clocks[e.id];return}
+ const c = clocks[e.id], t = Date.now();
+ if(!c || c.period!==st.period) clocks[e.id] = {period:st.period,target:st.clock,shown:st.clock,at:t};
+ else c.target = st.clock;
+}
+// How far a game has got, so an out-of-date copy of the feed can't wind the clock back
+const progress = (feed,st) => ({pre:0,in:1,post:2}[st.type?.state]??0)*1e7 + (st.period||0)*1e4 + (COUNTS_DOWN.test(feed) ? -(st.clock||0) : (st.clock||0)/100);
+const seenProgress = {}, asking = new Set();
+function applyGame(e,feed,gid,st,src){
+ const p = progress(feed,st), was = seenProgress[e.id];
+ if(was && p < was.p){
+  // An official correction shows up in reading after reading of the clock feed; a stale copy doesn't
+  if(src!=="clock" || ++was.back < 3) return false;
+ }
+ seenProgress[e.id] = {p,back:0};
+ const state = st.type?.state, rec = finals[e.id]||(finals[e.id] = {});
+ if(state==="post" && !rec.finalAt && rec.seenIn){
+  if(Date.now()-rec.seenIn < 90000) rec.finalAt = Date.now()-1000;
+  else if(!asking.has(e.id)){asking.add(e.id);realFinal(e,feed,gid)}
+ }
+ if(state==="in") rec.seenIn = Date.now();
+ setClock(e,feed,st);
+ const live = {state, detail:st.type?.shortDetail||st.type?.detail||"", finalAt:rec.finalAt||null, late:state==="in" && latePeriod(feed,st.period||0), feed, gid};
+ const shape = L => L ? [L.state,L.finalAt,L.late,L.state==="in" ? L.detail.replace(CLOCK_RE,"#") : L.detail].join("|") : "";
+ const changed = shape(live)!==shape(e._live);
+ e._live = live;
+ e._win = live.finalAt ? liveWin(live.finalAt,e._est) : e._est;
+ return changed;
+}
+// The game ended while the app was closed: use the time of its last play, not the time the app was reopened
+async function realFinal(e,feed,gid){
+ const rec = finals[e.id];
+ try{
+  const j = await getJSON("https://site.api.espn.com/apis/site/v2/sports/"+feed+"/summary?event="+gid);
+  const last = (j.plays||[]).at(-1) || j.drives?.previous?.at(-1)?.plays?.at(-1), t = Date.parse(last?.wallclock||"");
+  if(t && t<=Date.now() && t>=gameStart(e)){
+   rec.finalAt = t;saveFinals();
+   const cur = events.find(x=>x.id===e.id);
+   if(cur?._live){cur._live.finalAt = t;cur._win = liveWin(t,cur._est);redrawLive()}
+  }
+ }catch{}
+ setTimeout(()=>asking.delete(e.id),60000);
+}
+async function getJSON(url){
+ const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(),8000);
+ try{
+  const r = await fetch(url,{signal:ctl.signal,cache:"no-store"});
+  if(!r.ok) throw new Error(r.status);
+  return await r.json();
+ }finally{clearTimeout(timer)}
+}
+function redrawLive(){now = Date.now();renderToday();renderUpcoming();computeRadar()}
+const countLive = () => {const n = events.filter(e=>e._live?.state==="in").length, diff = n!==liveGames;liveGames = n;return diff};
+
+// Once a minute: the scoreboard, to find each game and catch starts and finals
+let polling = false;
 async function pollLive(){
+ if(document.hidden || !events.length || polling) return;
+ polling = true;
+ try{
+  const t0 = Date.now();
+  const due = events.filter(e=>{
+   const f = feedsFor(e), t = gameStart(e);
+   if(!f || t===null || t0 < t-30*60000 || t0 > t+9*HOUR) return false;
+   return !(e._live?.finalAt && t0 > e._live.finalAt+2*HOUR);
+  });
+  const boards = {};
+  await Promise.all([...new Set(due.flatMap(e=>feedsFor(e).map(f=>f+"|"+e.date)))].map(async k=>{
+   const [f,d] = k.split("|");
+   try{boards[k] = (await getJSON("https://site.api.espn.com/apis/site/v2/sports/"+f+"/scoreboard?dates="+d.replace(/-/g,"")+(f.includes("college-football")?"&groups=80":"")+"&limit=200")).events||[]}catch{}
+  }));
+  let changed = false;
+  due.forEach(({id})=>{
+   const e = events.find(x=>x.id===id);if(!e) return;   // listings may have reloaded meanwhile
+   const word = (e.venue||"").toLowerCase().split(/\s+/).slice(0,2).join(" ");
+   for(const f of feedsFor(e)){
+    const game = word && (boards[f+"|"+e.date]||[]).find(ev=>(ev.competitions?.[0]?.venue?.fullName||"").toLowerCase().includes(word));
+    if(game){if(applyGame(e,f,game.id,game.status||{},"board")) changed = true;break}
+   }
+  });
+  if(due.length) saveFinals();
+  if(countLive() || changed) redrawLive();
+ }finally{polling = false}
+}
+// Every 4 seconds during a game: its clock only (about 250 bytes)
+let clocking = false;
+async function pollClocks(){
+ if(document.hidden || clocking) return;
+ const on = events.filter(e=>e._live?.state==="in" && e._live.gid);
+ if(!on.length) return;
+ clocking = true;
+ try{
+  let changed = false;
+  await Promise.all(on.map(async ({id,_live:{feed,gid}})=>{
+   try{
+    const [sport,league] = feed.split("/");
+    const st = await getJSON("https://sports.core.api.espn.com/v2/sports/"+sport+"/leagues/"+league+"/events/"+gid+"/competitions/"+gid+"/status");
+    const e = events.find(x=>x.id===id);
+    if(e && applyGame(e,feed,gid,st,"clock")) changed = true;
+   }catch{}
+  }));
+  saveFinals();
+  if(countLive() || changed) redrawLive();
+ }finally{clocking = false}
+}
+// Writes the seconds and countdowns in place, without redrawing the cards
+function beat(){
  if(document.hidden || !events.length) return;
  now = Date.now();
- const due = events.filter(e=>{
-  const f = feedsFor(e), t = gameStart(e);
-  if(!f || t===null || now < t-30*60000 || now > t+9*HOUR) return false;
-  return !(e._live?.finalAt && now > e._live.finalAt+2*HOUR);
+ Object.values(clocks).forEach(c=>stepClock(c,now));
+ const byId = new Map(events.map(e=>[e.id,e]));let stale = false;
+ const put = (attr,text) => $$("["+attr+"]").forEach(el=>{
+  const e = byId.get(el.getAttribute(attr)), v = e ? text(e) : null;
+  if(v==null) return;
+  if(el.textContent!==v) el.textContent = v;
  });
- if(!due.length){if(liveGames){liveGames = 0;computeRadar()}return}
- const boards = {};
- await Promise.all([...new Set(due.flatMap(e=>feedsFor(e).map(f=>f+"|"+e.date)))].map(async k=>{
-  const [f,d] = k.split("|");
-  try{
-   const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(),8000);
-   const r = await fetch("https://site.api.espn.com/apis/site/v2/sports/"+f+"/scoreboard?dates="+d.replace(/-/g,"")+(f.includes("college-football")?"&groups=80":"")+"&limit=200",{signal:ctl.signal,cache:"no-store"});
-   clearTimeout(timer);
-   if(r.ok) boards[k] = (await r.json()).events||[];
-  }catch{}
- }));
- let changed = false;liveGames = 0;
- due.forEach(e=>{
-  const word = (e.venue||"").toLowerCase().split(/\s+/).slice(0,2).join(" ");
-  let game = null;
-  feedsFor(e).forEach(f=>{(boards[f+"|"+e.date]||[]).forEach(ev=>{const v = (ev.competitions?.[0]?.venue?.fullName||"").toLowerCase();if(!game && word && v.includes(word))game = ev})});
-  if(!game) return;
-  const st = game.status?.type||{}, state = st.state, rec = finals[e.id]||(finals[e.id] = {});
-  if(state==="in"){rec.seenIn = Date.now();liveGames++}
-  if(state==="post" && !rec.finalAt && rec.seenIn) rec.finalAt = Date.now()-1000;
-  const feed = feedsFor(e).find(f=>(boards[f+"|"+e.date]||[]).includes(game))||"";
-  const live = {state, detail:st.shortDetail||st.detail||"", finalAt:rec.finalAt||null, late:state==="in" && latePeriod(feed, game.status?.period||0)};
-  if(JSON.stringify(live)!==JSON.stringify(e._live)){
-   e._live = live;changed = true;
-   e._win = live.finalAt ? liveWin(live.finalAt,e._est) : e._est;
-  }
+ put("data-st",e=>{
+  const s = status(e), key = s?.key||"";
+  if(e._key!==undefined && e._key!==key) stale = true;
+  e._key = key;
+  return s?.label;
  });
- saveFinals();
- if(changed){renderToday();renderUpcoming();computeRadar()}
+ put("data-clock",gameClock);
+ put("data-short",e=>shortStatus(e)[1]);
+ if(stale) tick();   // a window just opened or closed: re-sort the cards
 }
+setInterval(beat,250);
+setInterval(pollClocks,4000);
 setInterval(pollLive,60000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollLive()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){beat();pollClocks();pollLive()}});
 // ---------- Wiring ----------
 $("#themeToggle").addEventListener("click",()=>{
  const next = document.documentElement.dataset.theme==="dark"?"light":"dark";
