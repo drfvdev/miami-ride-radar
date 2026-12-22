@@ -1,22 +1,50 @@
 name: Quick check
 
-# Every 15 minutes from about 2 PM to 4 AM Miami time (cron is UTC; GitHub may delay runs).
+# Every 15 minutes from 2 PM to 4 AM Miami time.
 # No AI: league feeds and official venue pages only (scripts/quick_check.py).
+#
+# GitHub drops most scheduled runs under load, so the schedule is only a restart. The real timer:
+# each run checks, waits in an environment with a wait timer (no runner is used while waiting), then
+# starts the next run. Outside 2 PM-4 AM it makes no checks and only waits, an hour at a time.
+# The timers are repo settings: environments quick-check-15min (14 min) and quick-check-hourly (60).
+# The concurrency group keeps one chain: a scheduled run waits behind it and is replaced by the
+# chain's next run ("cancelled" scheduled runs are normal). To stop it all: disable this workflow.
 on:
   schedule:
-    - cron: "*/15 19-23,0-8 * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
+    inputs:
+      chain:
+        description: Set by the previous run; leave off to check right now at any hour
+        type: boolean
+        default: false
 
 permissions:
   contents: write
-  actions: write # to start the "Driver alerts" workflow after adding events
+  actions: write # to start the next run, and "Driver alerts" after adding events
 
 concurrency:
   group: quick-check
   cancel-in-progress: false
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      check: ${{ steps.plan.outputs.check }}
+    steps:
+      - id: plan
+        env:
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' && !inputs.chain }}
+        run: |
+          now=$((10#$(TZ=America/New_York date +%H) * 60 + 10#$(TZ=America/New_York date +%M)))
+          if [ "$MANUAL" = true ] || [ $now -ge 840 ] || [ $now -lt 240 ]; then check=true; else check=false; fi
+          echo "check=$check" | tee -a "$GITHUB_OUTPUT"
+
   check:
+    needs: plan
+    if: needs.plan.outputs.check == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -62,3 +90,38 @@ jobs:
           git add status.json
           git commit -q -m "Quick check status"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" status
+
+  # Picks the wait after the check, so a check that ends past 4 AM goes to the hourly timer.
+  pace:
+    needs: [plan, check]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      timer: ${{ steps.pace.outputs.timer }}
+    steps:
+      - id: pace
+        run: |
+          now=$((10#$(TZ=America/New_York date +%H) * 60 + 10#$(TZ=America/New_York date +%M)))
+          if [ $now -ge 240 ] && [ $now -lt 780 ]; then timer=quick-check-hourly; else timer=quick-check-15min; fi
+          echo "timer=$timer" | tee -a "$GITHUB_OUTPUT"
+
+  next:
+    needs: pace
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: ${{ needs.pace.outputs.timer || 'quick-check-15min' }}
+      deployment: false
+    steps:
+      - name: Start the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for i in 1 2 3 4 5; do
+            gh workflow run quick-check.yml --ref main -f chain=true && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
