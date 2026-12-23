@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T06:35:20-05:00",
+  "generated_at": "2026-12-23T06:36:05-05:00",
   "generated_by": "Mac social-leads task",
   "sources_checked": {
     "x": 10,
@@ -8,38 +8,28 @@
   },
   "problems": [
     "Reddit WebSearch site:reddit.com queries returned no current Reddit threads (only old mirrors and news pages)",
-    "X: only the first 1-7 posts loaded per search were read (no further scrolling); no exit-time reports found",
-    "posh.vip explore page showed mostly non-Miami events; ra.co and shotgun.live first page only (through about Dec 27)"
+    "X: only the first 2-6 posts loaded per search were read (no further scrolling); no exit-time reports found",
+    "posh.vip explore page showed mostly non-Miami events; ra.co and shotgun.live first page only (through Dec 26)"
   ],
   "leads": [
     {
       "kind": "upcoming",
-      "title": "Orchestra Miami New Year's Eve Celebration with AfroBeta",
+      "title": "New Year's Eve Fireworks on Ocean Drive",
       "date": "2026-12-31",
-      "venue": "Collins Park Beachfront (between 21 and 22 streets), Miami Beach",
-      "what": "City of Miami Beach posts a free New Year's Eve celebration with Orchestra Miami and AfroBeta, Thursday, December 31, 8 PM - midnight (already in events.json).",
+      "venue": "Ocean Drive / Lummus Park, Miami Beach",
+      "what": "The Miami Guide's New Year's Eve list names Ocean Drive / Lummus Park as a free fireworks spot at 11:59 PM on Thursday, Dec. 31. Not in events.json. The city has an event page for it (second link), seen only in search results: open it to confirm it is the 2026 listing.",
       "urls": [
-        "https://x.com/search?q=Miami%20party%20tonight&f=top"
+        "https://x.com/TheMiamiGuide/status/2135502850331459996",
+        "https://events.miamibeachfl.gov/event/new-years-eve-fireworks-on-ocean-drive"
       ],
       "seen_on": "x"
-    },
-    {
-      "kind": "upcoming",
-      "title": "New Year's Eve 2027 @ Sagamore Miami South Beach w/ Galantis",
-      "date": "2026-12-31",
-      "venue": "The Sagamore Hotel South Beach",
-      "what": "Posh featured listing shows Galantis at the Sagamore Hotel South Beach, Thu Dec 31, 8pm - 2am, $35.",
-      "urls": [
-        "https://posh.vip/explore?location=Miami"
-      ],
-      "seen_on": "posh"
     },
     {
       "kind": "upcoming",
       "title": "RESISTANCE - CamelPhat",
       "date": "2027-01-02",
       "venue": "M2 Miami",
-      "what": "DICE Miami popular list shows RESISTANCE - CamelPhat at M2 Miami on Sat Jan 2, 2027, $59.95.",
+      "what": "DICE Miami popular list shows RESISTANCE - CamelPhat at M2 Miami on Sat Jan 2, 2027, $59.95. Not in events.json.",
       "urls": [
         "https://dice.fm/browse/miami"
       ],
