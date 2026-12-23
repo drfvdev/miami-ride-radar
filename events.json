@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T08:09:34-05:00",
+  "updated_at": "2026-12-23T13:09:10-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -20,6 +20,25 @@
       "window_type": "estimate: crowd exit after expected end",
       "note": "Kaseya Center weeknight game right before Christmas. Expect downtown traffic around Biscayne Blvd after the game.",
       "source": "https://www.kaseyacenter.com/events"
+    },
+    {
+      "id": "e11even-2026-12-23",
+      "title": "E11EVEN — Zeus",
+      "date": "2026-12-23",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Downtown",
+      "venue": "E11EVEN Miami",
+      "address": "29 NE 11th St, Miami, FL 33132",
+      "priority": "Medium",
+      "window": "3:00–6:00 AM",
+      "window_start": "03:00",
+      "window_end": "06:00",
+      "window_type": "estimate: peak exit for a 24-hour venue",
+      "note": "E11EVEN is open 24/7 (11miami.com lists the night); the 3–6 AM exit peak is an estimate.",
+      "source": "https://11miami.com"
     },
     {
       "id": "liv-2026-12-24",
@@ -364,6 +383,25 @@
       "window_end": "01:30"
     },
     {
+      "id": "e11even-2026-12-28",
+      "title": "E11EVEN — A-Train",
+      "date": "2026-12-28",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Downtown",
+      "venue": "E11EVEN Miami",
+      "address": "29 NE 11th St, Miami, FL 33132",
+      "priority": "Medium",
+      "window": "3:00–6:00 AM",
+      "window_start": "03:00",
+      "window_end": "06:00",
+      "window_type": "estimate: peak exit for a 24-hour venue",
+      "note": "E11EVEN is open 24/7 (11miami.com lists the night); the 3–6 AM exit peak is an estimate.",
+      "source": "https://11miami.com"
+    },
+    {
       "id": "maroon5-hardrocklive-dec29",
       "title": "Maroon 5 at Hard Rock Live",
       "date": "2026-12-29",
@@ -419,6 +457,25 @@
       "window_type": "estimate: LIV usual 5 AM close, not confirmed for this night",
       "note": "LIV at Fontainebleau, 11:30 PM start per miamiandbeaches.com listing; Collins Ave pickups.",
       "source": "https://www.miamiandbeaches.com/event/tiesto/44204"
+    },
+    {
+      "id": "e11even-2026-12-29",
+      "title": "E11EVEN — Roxy Ferrari",
+      "date": "2026-12-29",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Downtown",
+      "venue": "E11EVEN Miami",
+      "address": "29 NE 11th St, Miami, FL 33132",
+      "priority": "Medium",
+      "window": "3:00–6:00 AM",
+      "window_start": "03:00",
+      "window_end": "06:00",
+      "window_type": "estimate: peak exit for a 24-hour venue",
+      "note": "E11EVEN is open 24/7 (11miami.com lists the night); the 3–6 AM exit peak is an estimate.",
+      "source": "https://11miami.com"
     },
     {
       "id": "panthers-sabres-dec30",
@@ -608,6 +665,25 @@
       "source": "https://fontainebleau.com/nye"
     },
     {
+      "id": "nye-fireworks-ocean-drive-2026",
+      "title": "New Year's Eve Fireworks on Ocean Drive",
+      "date": "2026-12-31",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Special event",
+      "area": "Miami Beach",
+      "venue": "Ocean Drive / Lummus Park",
+      "address": "Ocean Drive (5th–13th St), Miami Beach, FL 33139",
+      "priority": "Medium",
+      "window": "12:15–1:30 AM",
+      "window_start": "00:15",
+      "window_end": "01:30",
+      "window_type": "estimate: crowd exit after midnight fireworks",
+      "note": "Free beachfront fireworks launch 11:59 PM per the city's description (listing shows 11:00–11:30 PM). Ocean Drive packed and closed to traffic; expect heavy South Beach congestion.",
+      "source": "https://events.miamibeachfl.gov/event/new-years-eve-fireworks-on-ocean-drive"
+    },
+    {
       "id": "popcaan-amerant-nye-2026",
       "title": "Popcaan (New Year's Eve)",
       "date": "2026-12-31",
@@ -716,6 +792,25 @@
       "source": "https://casino.hardrock.com/hollywood/entertainment",
       "window_start": "23:30",
       "window_end": "01:30"
+    },
+    {
+      "id": "m2-2027-01-02",
+      "title": "M2 — RESISTANCE: CamelPhat",
+      "date": "2027-01-02",
+      "start": "22:00",
+      "end": "05:00",
+      "end_verified": true,
+      "category": "Nightlife",
+      "area": "Miami Beach",
+      "venue": "M2",
+      "address": "1235 Washington Ave, Miami Beach, FL 33139",
+      "priority": "Medium",
+      "window": "5:00–6:00 AM",
+      "window_start": "05:00",
+      "window_end": "06:00",
+      "window_type": "estimate from official end time",
+      "note": "CamelPhat at M2 confirmed on m2miami.com/events; 22:00 per technoairlines.com. Closing 5 AM per earlier M2 Fri–Sat hours (two listings agree).",
+      "source": "https://www.m2miami.com/events"
     },
     {
       "id": "club-space-new-years-week-2027-01-02",
