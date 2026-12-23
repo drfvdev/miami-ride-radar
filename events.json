@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T13:09:10-05:00",
+  "updated_at": "2026-12-23T18:09:13-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -553,6 +553,23 @@
       "source": "https://bayfrontparkmiami.com/events/",
       "window_start": "01:00",
       "window_end": "02:00"
+    },
+    {
+      "id": "fll-downtown-countdown-nye-2026",
+      "title": "Orange Bowl Downtown Countdown (Fort Lauderdale NYE)",
+      "date": "2026-12-31",
+      "start": "17:30",
+      "end": "",
+      "end_verified": false,
+      "category": "Festival",
+      "area": "Fort Lauderdale",
+      "venue": "Downtown Fort Lauderdale (SW 2nd St & SW 5th Ave)",
+      "address": "SW 2nd St & SW 5th Ave, Fort Lauderdale, FL 33301",
+      "priority": "Medium",
+      "window": "00:30-02:00",
+      "window_type": "rough planning estimate",
+      "note": "Main Broward NYE street party, free, road closures downtown; crowd leaves after midnight countdown",
+      "source": "https://www.parks.fortlauderdale.gov/special-events/special-events/downtown-countdown"
     },
     {
       "id": "orchestra-miami-nye-2026-12-31",
