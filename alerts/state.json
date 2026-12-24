@@ -18,6 +18,7 @@
     "dolphins-lions-2026",
     "dolphins-patriots-2026",
     "dom-dolla-factory-town-2026-12-31",
+    "feid-green-star-kaseya-2027-02-11",
     "fiesta-latina-2026",
     "foodbev-2026",
     "formula-e-miami-eprix-2027-02-20",
@@ -101,14 +102,18 @@
   "pending_notices": [],
   "reddit_drafts": {
     "by_sub": {
-      "r/Miami": "2026-12-20"
+      "r/Miami": "2026-12-20",
+      "r/SouthFlorida": "2026-12-24"
     },
     "events": {
-      "bebeshito-2026-dec26": "2026-12-20"
+      "bebeshito-2026-dec26": "2026-12-20",
+      "club-space-nye-2026-12-31": "2026-12-24"
     },
     "used": [
+      "235a371e6db2",
       "90ebb8b2ab08",
-      "96dcebbdbf8f"
+      "96dcebbdbf8f",
+      "c0fc1fd39b54"
     ]
   }
 }
