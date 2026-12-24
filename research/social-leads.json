@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T06:36:05-05:00",
+  "generated_at": "2026-12-24T06:38:51-05:00",
   "generated_by": "Mac social-leads task",
   "sources_checked": {
     "x": 10,
@@ -8,32 +8,9 @@
   },
   "problems": [
     "Reddit WebSearch site:reddit.com queries returned no current Reddit threads (only old mirrors and news pages)",
-    "X: only the first 2-6 posts loaded per search were read (no further scrolling); no exit-time reports found",
-    "posh.vip explore page showed mostly non-Miami events; ra.co and shotgun.live first page only (through Dec 26)"
+    "X: three searches (Miami party tonight, latest and top; Miami this weekend event, top) were read only for the first 4-5 posts; no exit-time reports found",
+    "posh.vip explore page showed mostly non-Miami events; ra.co and shotgun.live first page only (through Dec 26 and Dec 29)",
+    "Not leads (outside the 14-day window) and not in events.json, for later: 50th Art Deco Weekend, Jan 15-17, 2027, Ocean Drive / Lummus Park (https://x.com/MiamiBeachNews/status/2135118176090267896); We Belong Here, Feb 26-28, 2027, Historic Virginia Key Beach Park (https://x.com/webelonghereofc/status/2135789167795671238)"
   ],
-  "leads": [
-    {
-      "kind": "upcoming",
-      "title": "New Year's Eve Fireworks on Ocean Drive",
-      "date": "2026-12-31",
-      "venue": "Ocean Drive / Lummus Park, Miami Beach",
-      "what": "The Miami Guide's New Year's Eve list names Ocean Drive / Lummus Park as a free fireworks spot at 11:59 PM on Thursday, Dec. 31. Not in events.json. The city has an event page for it (second link), seen only in search results: open it to confirm it is the 2026 listing.",
-      "urls": [
-        "https://x.com/TheMiamiGuide/status/2135502850331459996",
-        "https://events.miamibeachfl.gov/event/new-years-eve-fireworks-on-ocean-drive"
-      ],
-      "seen_on": "x"
-    },
-    {
-      "kind": "upcoming",
-      "title": "RESISTANCE - CamelPhat",
-      "date": "2027-01-02",
-      "venue": "M2 Miami",
-      "what": "DICE Miami popular list shows RESISTANCE - CamelPhat at M2 Miami on Sat Jan 2, 2027, $59.95. Not in events.json.",
-      "urls": [
-        "https://dice.fm/browse/miami"
-      ],
-      "seen_on": "dice"
-    }
-  ]
+  "leads": []
 }
