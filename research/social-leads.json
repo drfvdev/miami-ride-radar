@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T06:38:51-05:00",
+  "generated_at": "2026-12-25T06:36:41-05:00",
   "generated_by": "Mac social-leads task",
   "sources_checked": {
     "x": 10,
@@ -8,9 +8,69 @@
   },
   "problems": [
     "Reddit WebSearch site:reddit.com queries returned no current Reddit threads (only old mirrors and news pages)",
-    "X: three searches (Miami party tonight, latest and top; Miami this weekend event, top) were read only for the first 4-5 posts; no exit-time reports found",
+    "X: no exit-time reports found; the rideshare surge/pickup search returned no posts; about 20 posts at most were read per search",
     "posh.vip explore page showed mostly non-Miami events; ra.co and shotgun.live first page only (through Dec 26 and Dec 29)",
-    "Not leads (outside the 14-day window) and not in events.json, for later: 50th Art Deco Weekend, Jan 15-17, 2027, Ocean Drive / Lummus Park (https://x.com/MiamiBeachNews/status/2135118176090267896); We Belong Here, Feb 26-28, 2027, Historic Virginia Key Beach Park (https://x.com/webelonghereofc/status/2135789167795671238)"
+    "Ocean Drive leads come from one X post; the city PDF it links to was not opened, and no crowd size is given",
+    "Road note, not an event: Ocean Drive closed to cars 5th Street to 14th Place, Dec 24, 6 AM to Jan 18, 10 PM (https://x.com/MiamiBeach411/status/2135875197609578758)"
   ],
-  "leads": []
+  "leads": [
+    {
+      "kind": "upcoming",
+      "title": "Lil Baby at LIV (New Year's Week)",
+      "date": "2026-12-30",
+      "venue": "LIV, Fontainebleau Miami Beach",
+      "what": "Clubbable posted LIV's New Year's Week poster listing Lil Baby on Wednesday, Dec. 30; LIV's own events page lists the same night.",
+      "urls": [
+        "https://x.com/ClubbableApp/status/2135824987378376970",
+        "https://www.livnightclub.com/miami/events/"
+      ],
+      "seen_on": "x"
+    },
+    {
+      "kind": "upcoming",
+      "title": "Steve Aoki at LIV (New Year's Week)",
+      "date": "2027-01-01",
+      "venue": "LIV, Fontainebleau Miami Beach",
+      "what": "Clubbable posted LIV's New Year's Week poster listing Steve Aoki on Friday, Jan. 1; LIV's own events page lists the same night.",
+      "urls": [
+        "https://x.com/ClubbableApp/status/2135824987378376970",
+        "https://www.livnightclub.com/miami/events/"
+      ],
+      "seen_on": "x"
+    },
+    {
+      "kind": "upcoming",
+      "title": "Loud Luxury at LIV (New Year's Week)",
+      "date": "2027-01-02",
+      "venue": "LIV, Fontainebleau Miami Beach",
+      "what": "Clubbable posted LIV's New Year's Week poster listing Loud Luxury on Saturday, Jan. 2; LIV's own events page lists the same night.",
+      "urls": [
+        "https://x.com/ClubbableApp/status/2135824987378376970",
+        "https://www.livnightclub.com/miami/events/"
+      ],
+      "seen_on": "x"
+    },
+    {
+      "kind": "upcoming",
+      "title": "New Year's Day celebration on Ocean Drive",
+      "date": "2027-01-01",
+      "venue": "Ocean Drive, Miami Beach",
+      "what": "Miami Beach 411 says a New Year's Day celebration is planned Jan. 1 on Ocean Drive, which is closed to cars from 5th Street to 14th Place from Dec. 24, 6 AM to Jan. 18, 10 PM.",
+      "urls": [
+        "https://x.com/MiamiBeach411/status/2135875197609578758"
+      ],
+      "seen_on": "x"
+    },
+    {
+      "kind": "upcoming",
+      "title": "Supercar Saturday on Ocean Drive",
+      "date": "2027-01-02",
+      "venue": "Ocean Drive, Miami Beach",
+      "what": "Miami Beach 411 says Supercar Saturday is on the Ocean Drive holiday promenade calendar for Jan. 2, during the car-free closure from 5th Street to 14th Place.",
+      "urls": [
+        "https://x.com/MiamiBeach411/status/2135875197609578758"
+      ],
+      "seen_on": "x"
+    }
+  ]
 }
