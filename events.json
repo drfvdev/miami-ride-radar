@@ -1,26 +1,7 @@
 {
-  "updated_at": "2026-12-24T13:09:16-05:00",
+  "updated_at": "2026-12-25T13:09:31-05:00",
   "timezone": "America/New_York",
   "events": [
-    {
-      "id": "e11even-2026-12-23",
-      "title": "E11EVEN — Zeus",
-      "date": "2026-12-23",
-      "start": "",
-      "end": "",
-      "end_verified": false,
-      "category": "Nightlife",
-      "area": "Downtown",
-      "venue": "E11EVEN Miami",
-      "address": "29 NE 11th St, Miami, FL 33132",
-      "priority": "Medium",
-      "window": "3:00–6:00 AM",
-      "window_start": "03:00",
-      "window_end": "06:00",
-      "window_type": "estimate: peak exit for a 24-hour venue",
-      "note": "E11EVEN is open 24/7 (11miami.com lists the night); the 3–6 AM exit peak is an estimate.",
-      "source": "https://11miami.com"
-    },
     {
       "id": "liv-2026-12-24",
       "title": "LIV — Matzoball x Disco Dreidel (Christmas Eve)",
@@ -716,6 +697,25 @@
       "window_type": "estimate: peak exit for a 24-hour venue",
       "note": "Club Space opens 11 PM and 'closes when it closes' (clubspace.com); crowds leave from sunrise to late morning. Window is an estimate.",
       "source": "https://www.clubspace.com/events"
+    },
+    {
+      "id": "liv-2027-01-01",
+      "title": "LIV — Steve Aoki (New Year's Day)",
+      "date": "2027-01-01",
+      "start": "23:30",
+      "end": "05:00",
+      "end_verified": true,
+      "category": "Nightlife",
+      "area": "Miami Beach",
+      "venue": "LIV",
+      "address": "4441 Collins Ave, Miami Beach, FL 33140",
+      "priority": "Medium",
+      "window": "5:00–6:00 AM",
+      "window_type": "estimate from official end time",
+      "note": "Steve Aoki at LIV, 11:30 PM start per miamiandbeaches.com; LIV hours 11 PM–5 AM (livnightclub.com/miami/faq). Collins Ave pickups.",
+      "source": "https://www.miamiandbeaches.com/event/steve-aoki/44205",
+      "window_start": "05:00",
+      "window_end": "06:00"
     },
     {
       "id": "e11even-2027-01-01",
