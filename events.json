@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T14:08:17-05:00",
+  "updated_at": "2026-12-25T18:10:19-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -478,6 +478,25 @@
       "source": "https://www.clubspace.com/events"
     },
     {
+      "id": "liv-2026-12-30",
+      "title": "LIV — Lil Baby (New Year's Week)",
+      "date": "2026-12-30",
+      "start": "23:30",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Miami Beach",
+      "venue": "LIV",
+      "address": "4441 Collins Ave, Miami Beach, FL 33140",
+      "priority": "Medium",
+      "window": "5:00–6:00 AM",
+      "window_start": "05:00",
+      "window_end": "06:00",
+      "window_type": "estimate: LIV usual 5 AM close, not confirmed for this night",
+      "note": "LIV at Fontainebleau, 11:30 PM per Live Nation venue listing and LIV event URL; Collins Ave pickups.",
+      "source": "https://www.livnightclub.com/miami/events/"
+    },
+    {
       "id": "e11even-2026-12-30",
       "title": "E11EVEN — Nelly (live)",
       "date": "2026-12-30",
@@ -830,6 +849,25 @@
       "source": "https://www.clubspace.com/events"
     },
     {
+      "id": "liv-2027-01-02",
+      "title": "LIV — Loud Luxury",
+      "date": "2027-01-02",
+      "start": "23:00",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Miami Beach",
+      "venue": "LIV",
+      "address": "4441 Collins Ave, Miami Beach, FL 33140",
+      "priority": "Medium",
+      "window": "5:00–6:00 AM",
+      "window_start": "05:00",
+      "window_end": "06:00",
+      "window_type": "estimate: LIV usual 5 AM close, not confirmed for this night",
+      "note": "LIV at Fontainebleau; RA lists doors 11:30 PM, Live Nation lists 11 PM; BroadwayWorld also lists the night. Collins Ave pickups.",
+      "source": "https://ra.co/events/2589637"
+    },
+    {
       "id": "charlotte-de-witte-factory-town-2027-01-02",
       "title": "Charlotte de Witte at Factory Town",
       "date": "2027-01-02",
@@ -845,6 +883,25 @@
       "window_type": "rough planning estimate",
       "note": "Techno headliner; start 9-10 PM per listings (unconfirmed).",
       "source": "https://www.miamiandbeaches.com/event/charlotte-de-witte/44087"
+    },
+    {
+      "id": "e11even-2027-01-02",
+      "title": "E11EVEN — Gordo",
+      "date": "2027-01-02",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Downtown",
+      "venue": "E11EVEN Miami",
+      "address": "29 NE 11th St, Miami, FL 33132",
+      "priority": "Medium",
+      "window": "3:00–6:00 AM",
+      "window_start": "03:00",
+      "window_end": "06:00",
+      "window_type": "estimate: peak exit for a 24-hour venue",
+      "note": "E11EVEN open 24/7 (11miami.com); Gordo; exit peak is an estimate.",
+      "source": "https://www.11miami.com"
     },
     {
       "id": "bills-dolphins-2027-jan3",
