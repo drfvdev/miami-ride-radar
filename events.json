@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T13:09:31-05:00",
+  "updated_at": "2026-12-25T14:08:17-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -883,6 +883,25 @@
       "source": "https://www.nba.com/heat/schedule",
       "window_start": "21:15",
       "window_end": "00:15"
+    },
+    {
+      "id": "tim-allen-2027-01-08",
+      "title": "Tim Allen",
+      "date": "2027-01-08",
+      "start": "20:00",
+      "end": "",
+      "end_verified": false,
+      "category": "Concert",
+      "area": "Hollywood",
+      "venue": "Hard Rock Live",
+      "address": "1 Seminole Way, Hollywood, FL 33314",
+      "priority": "Medium",
+      "window": "11:30 PM–1:30 AM",
+      "window_type": "estimate: crowd exit after expected end",
+      "note": "Found by the quick check on livenation hard rock live.",
+      "source": "https://www.livenation.com/event/vvG1VZ_3X-L68L/tim-allen",
+      "window_start": "23:30",
+      "window_end": "01:30"
     },
     {
       "id": "orange-bowl-cfp-semifinal-2027",
