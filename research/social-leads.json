@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T06:36:41-05:00",
+  "generated_at": "2026-12-26T06:35:25-05:00",
   "generated_by": "Mac social-leads task",
   "sources_checked": {
     "x": 10,
@@ -8,67 +8,21 @@
   },
   "problems": [
     "Reddit WebSearch site:reddit.com queries returned no current Reddit threads (only old mirrors and news pages)",
-    "X: no exit-time reports found; the rideshare surge/pickup search returned no posts; about 20 posts at most were read per search",
-    "posh.vip explore page showed mostly non-Miami events; ra.co and shotgun.live first page only (through Dec 26 and Dec 29)",
-    "Ocean Drive leads come from one X post; the city PDF it links to was not opened, and no crowd size is given",
-    "Road note, not an event: Ocean Drive closed to cars 5th Street to 14th Place, Dec 24, 6 AM to Jan 18, 10 PM (https://x.com/MiamiBeach411/status/2135875197609578758)"
+    "X: no exit-time reports found; only the first posts shown per search were read (about 3 to 6 each)",
+    "posh.vip explore page showed mostly non-Miami events; dice.fm, ra.co and shotgun.live first page only, and their big Miami parties are already in events.json",
+    "Airport note, not an event: news reports say the FAA is routing international arrivals to Miami-area airports offshore for unspecified 'special operations' until about 9 PM Saturday Dec 26, and may extend it. MIA was reported open, with no MIA ground stop or delay program on the FAA status page at about 6:34 AM (https://nasstatus.faa.gov/, https://x.com/Newsweek/status/2136781259003023600)"
   ],
   "leads": [
     {
       "kind": "upcoming",
-      "title": "Lil Baby at LIV (New Year's Week)",
-      "date": "2026-12-30",
-      "venue": "LIV, Fontainebleau Miami Beach",
-      "what": "Clubbable posted LIV's New Year's Week poster listing Lil Baby on Wednesday, Dec. 30; LIV's own events page lists the same night.",
+      "title": "Miccosukee Indian Arts & Crafts Festival",
+      "date": "2026-12-26",
+      "venue": "Miccosukee Indian Village, 500 U.S. 41, Miami",
+      "what": "A post sharing Miami New Times' weekend picks names the festival; search results for the official Miccosukee page give Dec. 26 and 27, 10 AM to 5 PM. No crowd size found.",
       "urls": [
-        "https://x.com/ClubbableApp/status/2135824987378376970",
-        "https://www.livnightclub.com/miami/events/"
-      ],
-      "seen_on": "x"
-    },
-    {
-      "kind": "upcoming",
-      "title": "Steve Aoki at LIV (New Year's Week)",
-      "date": "2027-01-01",
-      "venue": "LIV, Fontainebleau Miami Beach",
-      "what": "Clubbable posted LIV's New Year's Week poster listing Steve Aoki on Friday, Jan. 1; LIV's own events page lists the same night.",
-      "urls": [
-        "https://x.com/ClubbableApp/status/2135824987378376970",
-        "https://www.livnightclub.com/miami/events/"
-      ],
-      "seen_on": "x"
-    },
-    {
-      "kind": "upcoming",
-      "title": "Loud Luxury at LIV (New Year's Week)",
-      "date": "2027-01-02",
-      "venue": "LIV, Fontainebleau Miami Beach",
-      "what": "Clubbable posted LIV's New Year's Week poster listing Loud Luxury on Saturday, Jan. 2; LIV's own events page lists the same night.",
-      "urls": [
-        "https://x.com/ClubbableApp/status/2135824987378376970",
-        "https://www.livnightclub.com/miami/events/"
-      ],
-      "seen_on": "x"
-    },
-    {
-      "kind": "upcoming",
-      "title": "New Year's Day celebration on Ocean Drive",
-      "date": "2027-01-01",
-      "venue": "Ocean Drive, Miami Beach",
-      "what": "Miami Beach 411 says a New Year's Day celebration is planned Jan. 1 on Ocean Drive, which is closed to cars from 5th Street to 14th Place from Dec. 24, 6 AM to Jan. 18, 10 PM.",
-      "urls": [
-        "https://x.com/MiamiBeach411/status/2135875197609578758"
-      ],
-      "seen_on": "x"
-    },
-    {
-      "kind": "upcoming",
-      "title": "Supercar Saturday on Ocean Drive",
-      "date": "2027-01-02",
-      "venue": "Ocean Drive, Miami Beach",
-      "what": "Miami Beach 411 says Supercar Saturday is on the Ocean Drive holiday promenade calendar for Jan. 2, during the car-free closure from 5th Street to 14th Place.",
-      "urls": [
-        "https://x.com/MiamiBeach411/status/2135875197609578758"
+        "https://x.com/TheMIAAllDay247/status/2136661550643683465",
+        "https://www.miaminewtimes.com/arts-culture/things-to-do-in-miami-this-weekend-16253144/",
+        "https://miccosukee.com/events/miccosukee-indian-arts-crafts-festival-2026/"
       ],
       "seen_on": "x"
     }
