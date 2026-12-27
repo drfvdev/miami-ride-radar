@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T06:35:25-05:00",
+  "generated_at": "2026-12-27T06:35:07-05:00",
   "generated_by": "Mac social-leads task",
   "sources_checked": {
     "x": 10,
@@ -8,23 +8,9 @@
   },
   "problems": [
     "Reddit WebSearch site:reddit.com queries returned no current Reddit threads (only old mirrors and news pages)",
-    "X: no exit-time reports found; only the first posts shown per search were read (about 3 to 6 each)",
-    "posh.vip explore page showed mostly non-Miami events; dice.fm, ra.co and shotgun.live first page only, and their big Miami parties are already in events.json",
-    "Airport note, not an event: news reports say the FAA is routing international arrivals to Miami-area airports offshore for unspecified 'special operations' until about 9 PM Saturday Dec 26, and may extend it. MIA was reported open, with no MIA ground stop or delay program on the FAA status page at about 6:34 AM (https://nasstatus.faa.gov/, https://x.com/Newsweek/status/2136781259003023600)"
+    "X: no exit-time reports found; only the first posts shown per search were read (about 1 to 9 each). Upcoming big events named in posts (New Year's Eve at Bayfront Park, Collins Park, Ocean Drive, Fontainebleau, LIV, Club Space, E11EVEN) are already in events.json",
+    "posh.vip explore page showed mostly non-Miami events; dice.fm, ra.co and shotgun.live first page only, and nothing there looked like a big party missing from events.json",
+    "Outside the 14-day window, so not a lead: the City of Miami Beach and Miami Art Scene posted about the 50th Annual Art Deco Weekend, January 15-17, 2027, Ocean Drive and Lummus Park. It is not in events.json yet (https://x.com/MiamiBeachNews/status/2135118176090267896, https://x.com/Miami_Art_Scene/status/2136964792099491889)"
   ],
-  "leads": [
-    {
-      "kind": "upcoming",
-      "title": "Miccosukee Indian Arts & Crafts Festival",
-      "date": "2026-12-26",
-      "venue": "Miccosukee Indian Village, 500 U.S. 41, Miami",
-      "what": "A post sharing Miami New Times' weekend picks names the festival; search results for the official Miccosukee page give Dec. 26 and 27, 10 AM to 5 PM. No crowd size found.",
-      "urls": [
-        "https://x.com/TheMIAAllDay247/status/2136661550643683465",
-        "https://www.miaminewtimes.com/arts-culture/things-to-do-in-miami-this-weekend-16253144/",
-        "https://miccosukee.com/events/miccosukee-indian-arts-crafts-festival-2026/"
-      ],
-      "seen_on": "x"
-    }
-  ]
+  "leads": []
 }
