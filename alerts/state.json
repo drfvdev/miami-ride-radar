@@ -102,22 +102,26 @@
     "2026-12-24",
     "2026-12-25",
     "2026-12-26",
-    "2026-12-27"
+    "2026-12-27",
+    "2026-12-28"
   ],
   "pending_notices": [],
   "reddit_drafts": {
     "by_sub": {
-      "r/Miami": "2026-12-20",
+      "r/Miami": "2026-12-27",
       "r/SouthFlorida": "2026-12-24"
     },
     "events": {
       "bebeshito-2026-dec26": "2026-12-20",
-      "club-space-nye-2026-12-31": "2026-12-24"
+      "club-space-nye-2026-12-31": "2026-12-24",
+      "dom-dolla-factory-town-2026-12-31": "2026-12-27"
     },
     "used": [
       "235a371e6db2",
       "90ebb8b2ab08",
       "96dcebbdbf8f",
+      "9b4e8ccef26f",
+      "b98f14ca8766",
       "c0fc1fd39b54"
     ]
   }
