@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T14:05:40-05:00",
+  "updated_at": "2026-12-27T18:09:41-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -860,8 +860,8 @@
       "priority": "High",
       "window": "7:45–10:45 PM",
       "window_type": "estimate: crowd exit after expected end",
-      "note": "Miami HEAT home game. Time from kaseyacenter.com/events.",
-      "source": "https://www.kaseyacenter.com/events",
+      "note": "Miami HEAT home game. Time from the league schedule feed.",
+      "source": "https://www.nba.com/heat/schedule",
       "window_start": "19:45",
       "window_end": "22:45"
     },
