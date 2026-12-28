@@ -1,16 +1,33 @@
 {
-  "generated_at": "2026-12-27T06:35:07-05:00",
+  "generated_at": "2026-12-28T06:37:14-05:00",
   "generated_by": "Mac social-leads task",
   "sources_checked": {
-    "x": 10,
+    "x": 11,
     "reddit": 5,
     "party_sites": 4
   },
   "problems": [
     "Reddit WebSearch site:reddit.com queries returned no current Reddit threads (only old mirrors and news pages)",
-    "X: no exit-time reports found; only the first posts shown per search were read (about 1 to 9 each). Upcoming big events named in posts (New Year's Eve at Bayfront Park, Collins Park, Ocean Drive, Fontainebleau, LIV, Club Space, E11EVEN) are already in events.json",
-    "posh.vip explore page showed mostly non-Miami events; dice.fm, ra.co and shotgun.live first page only, and nothing there looked like a big party missing from events.json",
-    "Outside the 14-day window, so not a lead: the City of Miami Beach and Miami Art Scene posted about the 50th Annual Art Deco Weekend, January 15-17, 2027, Ocean Drive and Lummus Park. It is not in events.json yet (https://x.com/MiamiBeachNews/status/2135118176090267896, https://x.com/Miami_Art_Scene/status/2136964792099491889)"
+    "X: no event exit-time reports found. The takeover/pop-up, traffic and rideshare searches returned only 1 or 2 posts each",
+    "posh.vip explore page showed no Miami events; dice.fm, ra.co and shotgun.live first page only. Big nights shown there are already in events.json",
+    "Not leads (regular club nights, no crowd size given), for the club-night check: dice.fm lists Jeff Mills + Marcel Dettmann + Danny Daze (Jan 8) and Meduza + Tini Gessler (Jan 9) at Club Space",
+    "Outside the 14-day window, so not a lead: 50th Annual Art Deco Weekend, January 15-17, 2027, Ocean Drive and Lummus Park, not in events.json yet (https://x.com/MiamiBeachNews/status/2135118176090267896)"
   ],
-  "leads": []
+  "leads": [
+    {
+      "kind": "upcoming",
+      "title": "Street celebrations after U.S. strike on Cuba (Versailles, Little Havana)",
+      "date": "2026-12-28",
+      "venue": "Versailles Restaurant, SW 8th St, Little Havana",
+      "what": "Spontaneous, already under way before sunrise: posts say hundreds gathered and Miami police closed Calle Ocho from 32nd to 37th Ave at 5:10 AM; Local 10 confirms the crowd and the Eighth Street closure (between SW 35th and 36th avenues), plus a second crowd at La Carreta on Bird Road. No organizer, end time, reopening time or total crowd size found, and nothing seen about a planned rally later today, so re-check whether it is still going before listing.",
+      "urls": [
+        "https://x.com/MiamiPDScanner/status/2137511056264364463",
+        "https://x.com/WPLGHannah/status/2137468165538054451",
+        "https://x.com/officialrnintel/status/2137504051256348895",
+        "https://www.local10.com/traffic/2026/12/28/traffic-alert-police-officers-close-eighth-street-in-miamis-little-havana/",
+        "https://www.local10.com/news/local/2026/12/28/cuban-americans-celebrate-outside-versailles-in-miami-after-trump-announces-military-strike-on-cuba/"
+      ],
+      "seen_on": "x"
+    }
+  ]
 }
