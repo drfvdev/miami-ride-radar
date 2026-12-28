@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T13:09:08-05:00",
+  "updated_at": "2026-12-28T18:08:36-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -113,8 +113,8 @@
       "window_start": "18:00",
       "window_end": "23:00",
       "window_type": "estimate: spontaneous gathering, no end time announced",
-      "note": "Spontaneous crowds after US strike on Cuba announcement; city activated Cuba-event plan, Calle Ocho closed SW 27th-37th Ave, 8th St closed near 35th-36th Ave, second crowd at La Carreta (Bird Rd). Use other routes; could continue tonight.",
-      "source": "https://www.pbs.org/newshour/nation/revelers-flood-miamis-little-havana-neighborhood-to-celebrate-u-s-strikes-on-cuba"
+      "note": "Crowds still there ~4:30 PM (thinning). Calle Ocho closed roughly SW 27th-37th Ave; police say they may stay hours or days; no reopening time. Second crowds at La Carreta (Bird Rd). 'No War on Cuba' demo 6 PM at Torch of Friendship downtown. Expect spillover Dec 29.",
+      "source": "https://www.cbsnews.com/miami/live-updates/cuba-military-strike-updates-south-florida-reactions/"
     },
     {
       "id": "maroon5-hardrocklive-dec29",
@@ -827,6 +827,25 @@
       "window_type": "rough planning estimate (start time unpublished)",
       "note": "Marked NEW DATE on arena page; start time not published.",
       "source": "https://www.amerantbankarena.com/events"
+    },
+    {
+      "id": "fifa-womens-champions-cup-final-2027-01-31",
+      "title": "FIFA Women's Champions Cup final (Nu Stadium)",
+      "date": "2027-01-31",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Sports",
+      "area": "Miami",
+      "venue": "Nu Stadium (Miami Freedom Park)",
+      "address": "1350 NW 55th St, Miami, FL 33142",
+      "priority": "Medium",
+      "window": "5:00 PM-8:00 PM",
+      "window_start": "17:00",
+      "window_end": "20:00",
+      "window_type": "estimate: kickoff times not yet released",
+      "note": "Bronze final then final on Jan 31; kickoff times not yet released (semifinals Jan 27-30 dates unconfirmed). Same day as Miami Marathon.",
+      "source": "https://www.intermiamicf.com/news/nu-stadium-announced-as-host-for-final-phase-of-fifa-women-s-champions-cup-2027tm"
     },
     {
       "id": "miami-marathon-2027-01-31",
