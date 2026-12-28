@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T08:09:11-05:00",
+  "updated_at": "2026-12-28T13:09:08-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -96,6 +96,25 @@
       "window_type": "estimate: peak exit for a 24-hour venue",
       "note": "E11EVEN is open 24/7 (11miami.com lists the night); the 3–6 AM exit peak is an estimate.",
       "source": "https://11miami.com"
+    },
+    {
+      "id": "little-havana-cuba-celebration-2026-12-28",
+      "title": "Little Havana celebrations (Versailles / Calle Ocho)",
+      "date": "2026-12-28",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Special event",
+      "area": "Little Havana",
+      "venue": "Versailles Restaurant / Calle Ocho",
+      "address": "3555 SW 8th St, Miami, FL 33135",
+      "priority": "Medium",
+      "window": "6:00 PM-11:00 PM",
+      "window_start": "18:00",
+      "window_end": "23:00",
+      "window_type": "estimate: spontaneous gathering, no end time announced",
+      "note": "Spontaneous crowds after US strike on Cuba announcement; city activated Cuba-event plan, Calle Ocho closed SW 27th-37th Ave, 8th St closed near 35th-36th Ave, second crowd at La Carreta (Bird Rd). Use other routes; could continue tonight.",
+      "source": "https://www.pbs.org/newshour/nation/revelers-flood-miamis-little-havana-neighborhood-to-celebrate-u-s-strikes-on-cuba"
     },
     {
       "id": "maroon5-hardrocklive-dec29",
