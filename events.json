@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T08:10:23-05:00",
+  "updated_at": "2026-12-29T13:11:26-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -734,6 +734,44 @@
       "source": "https://www.amerantbankarena.com/events"
     },
     {
+      "id": "monster-jam-loandepot-2027-01-30",
+      "title": "Monster Jam (Saturday)",
+      "date": "2027-01-30",
+      "start": "17:00",
+      "end": "",
+      "end_verified": false,
+      "category": "Special event",
+      "area": "Little Havana",
+      "venue": "loanDepot park",
+      "address": "501 Marlins Way, Miami, FL 33125",
+      "priority": "High",
+      "window": "11:30 PM–2:00 AM",
+      "window_type": "estimate: crowd exit after expected end",
+      "note": "Stadium event; pit party 12:30-3:30 PM, show 5 PM.",
+      "source": "https://www.mlb.com/marlins/ballpark/events/monster-jam",
+      "window_start": "23:30",
+      "window_end": "02:00"
+    },
+    {
+      "id": "monster-jam-loandepot-2027-01-31",
+      "title": "Monster Jam (Sunday)",
+      "date": "2027-01-31",
+      "start": "15:00",
+      "end": "",
+      "end_verified": false,
+      "category": "Special event",
+      "area": "Little Havana",
+      "venue": "loanDepot park",
+      "address": "501 Marlins Way, Miami, FL 33125",
+      "priority": "High",
+      "window": "6:30–9:00 PM",
+      "window_type": "estimate: crowd exit after expected end",
+      "note": "Stadium event, show 3 PM.",
+      "source": "https://www.mlb.com/marlins/ballpark/events/monster-jam",
+      "window_start": "18:30",
+      "window_end": "21:00"
+    },
+    {
       "id": "fifa-womens-champions-cup-final-2027-01-31",
       "title": "FIFA Women's Champions Cup final (Nu Stadium)",
       "date": "2027-01-31",
@@ -771,7 +809,7 @@
     },
     {
       "id": "pablo-alboran-kaseya-2027-02-06",
-      "title": "Pablo Alborán",
+      "title": "Pablo Alborán — Global Tour KM0",
       "date": "2027-02-06",
       "start": "20:00",
       "end": "",
@@ -783,7 +821,7 @@
       "priority": "Medium",
       "window": "11:30 PM–1:30 AM",
       "window_type": "estimate: crowd exit after expected end",
-      "note": "Latin arena concert; 8 PM per Kaseya Center page.",
+      "note": "Arena concert, 8 PM per Kaseya Center page.",
       "source": "https://www.kaseyacenter.com/events",
       "window_start": "23:30",
       "window_end": "01:30"
@@ -804,6 +842,25 @@
       "window_type": "estimate: crowd exit after expected end",
       "note": "Arena concert, about 20,000. Doors 7 PM per miamiandbeaches.com.",
       "source": "https://www.kaseyacenter.com/events",
+      "window_start": "23:30",
+      "window_end": "01:30"
+    },
+    {
+      "id": "feid-kaseya-2027-02-11",
+      "title": "Feid — The Green Star Tour",
+      "date": "2027-02-11",
+      "start": "20:00",
+      "end": "",
+      "end_verified": false,
+      "category": "Concert",
+      "area": "Downtown",
+      "venue": "Kaseya Center",
+      "address": "601 Biscayne Blvd, Miami, FL 33132",
+      "priority": "High",
+      "window": "11:30 PM–1:30 AM",
+      "window_type": "estimate: crowd exit after expected end",
+      "note": "Arena show (~19,000), doors 7 PM. Expect heavy Biscayne Blvd/I-395 exit traffic.",
+      "source": "https://www.miamiandbeaches.com/event/feid-the-green-star-tour-2027/43915",
       "window_start": "23:30",
       "window_end": "01:30"
     },
