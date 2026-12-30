@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T13:09:30-05:00",
+  "updated_at": "2026-12-30T18:09:21-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -94,7 +94,7 @@
       "window_start": "07:00",
       "window_end": "11:00",
       "window_type": "estimate: peak exit for a 24-hour venue",
-      "note": "Club Space opens 11 PM and 'closes when it closes' (clubspace.com); crowds leave from sunrise to late morning. Window is an estimate.",
+      "note": "Club Space opens 11 PM and 'closes when it closes' (clubspace.com). Lyft bonus zone 11:30 PM–2:30 AM reported tonight.",
       "source": "https://www.clubspace.com/events"
     },
     {
@@ -619,6 +619,25 @@
       "source": "https://www.miamiandbeaches.com/event/jeff-mills-marcel-dettmann-danny-daze/44266"
     },
     {
+      "id": "club-space-meduza-2027-01-09",
+      "title": "Club Space Terrace — Meduza + Tini Gessler",
+      "date": "2027-01-09",
+      "start": "23:00",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Downtown",
+      "venue": "Club Space",
+      "address": "34 NE 11th St, Miami, FL 33132",
+      "priority": "Medium",
+      "window": "7:00–11:00 AM",
+      "window_start": "07:00",
+      "window_end": "11:00",
+      "window_type": "estimate: peak exit for a 24-hour venue",
+      "note": "Club Space opens 11 PM and 'closes when it closes'; crowds leave sunrise to late morning. Window is an estimate.",
+      "source": "https://www.clubspace.com/events"
+    },
+    {
       "id": "heat-pelicans-2027-01-10",
       "title": "New Orleans Pelicans vs Miami HEAT",
       "date": "2027-01-10",
@@ -849,20 +868,18 @@
       "id": "formula-e-miami-eprix-2027-02-20",
       "title": "ABB FIA Formula E Miami E-Prix",
       "date": "2027-02-20",
-      "start": "15:00",
+      "start": "",
       "end": "",
       "end_verified": false,
       "category": "Sports",
       "area": "Miami Gardens",
       "venue": "Hard Rock Stadium",
       "address": "347 Don Shula Dr, Miami Gardens, FL 33056",
-      "priority": "High",
-      "window": "5:15–8:15 PM",
-      "window_start": "17:15",
-      "window_end": "20:15",
-      "window_type": "estimate: crowd exit after expected end",
-      "note": "Race 3-4 PM, qualifying 10 AM. Stadium parking sells out fast.",
-      "source": "https://www.fiaformulae.com/en/news/1074657"
+      "priority": "Medium",
+      "window": "TBD",
+      "window_type": "rough planning estimate",
+      "note": "Listed on hardrockstadium.com/events with no start time yet; check closer to date.",
+      "source": "https://www.hardrockstadium.com/events/"
     }
   ]
 }
