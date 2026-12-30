@@ -1,29 +1,28 @@
 {
-  "generated_at": "2026-12-29T06:52:21-05:00",
+  "generated_at": "2026-12-30T06:37:30-05:00",
   "generated_by": "Mac social-leads task",
   "sources_checked": {
-    "x": 12,
+    "x": 11,
     "reddit": 5,
     "party_sites": 4
   },
   "problems": [
     "Reddit WebSearch site:reddit.com queries returned no current Reddit threads (only old mirrors and news pages)",
-    "X: no reports of when a specific event let out. The rideshare search returned 1 unrelated post and the traffic search nothing useful",
+    "X: no reports of when a specific event let out. The rideshare search returned 1 unrelated post; the traffic search returned 3 posts with no readable text (not opened)",
+    "X: only the first posts of each search were read, not the full results",
     "posh.vip explore page showed no Miami events; dice.fm, ra.co and shotgun.live first page only. The biggest nights shown there are already in events.json",
-    "Not leads (no crowd size given), for the club-night check: ra.co lists The Pickle NYE 24-hour party (Dec 31 10 PM to Jan 1 10 PM, 1395 NW 57th Ave) and horsegiirL at Factory Town on Jan 1 (Tape B is already listed there that night)",
-    "Airport, not an event: X posts said the FAA ordered a ground stop at MIA on Dec 28, 4:45-6:00 PM (https://x.com/Newsforce/status/2137683344766685537); not confirmed on an official page, and whether it was lifted on time was not checked. One post this morning says Caribbean flights may still be delayed or canceled (https://x.com/Osint613/status/2137869355778281918)",
-    "Road note, not an event: a post says Ocean Drive is car-free between 5th St and 14th Place from Dec 24 to Jan 18, 10 PM (https://x.com/MiamiBeach411/status/2135875197609578758); not confirmed on a city page"
+    "Not leads (no crowd size given), for the club-night check: dice.fm lists Jeff Mills + Marcel Dettmann + Danny Daze (Jan 8) and Meduza + Tini Gessler (Jan 9) at Club Space, not in events.json; ra.co and dice.fm list The Pickle NYE 24-hour party (Dec 31, 94th Aero Squadron) and Galantis NYE at the Sagamore"
   ],
   "leads": [
     {
       "kind": "upcoming",
       "title": "Little Havana celebrations could continue (Versailles / Calle Ocho)",
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "venue": "Versailles Restaurant, SW 8th St, Little Havana",
-      "what": "A post at 11:58 PM on Dec 28 says 'the party doesn't stop' with hundreds at Versailles that night. CBS Miami's 5:31 PM entry on Dec 28 had SW 8th St blocked between SW 34th and 37th avenues, with police saying they may periodically reopen portions depending on crowd size. Nothing found confirms a crowd, a closure or a planned rally for Dec 29, so check current status before listing. events.json has this for Dec 28 only.",
+      "what": "A post at 6:56 PM on Dec 29 says police were already positioned outside Versailles expecting more people that night. Posts overnight share celebration videos there, but do not say when they were filmed. Nothing found gives a crowd size or road closure for Dec 29, or confirms a gathering for Dec 30, so check current status before listing.",
       "urls": [
-        "https://x.com/MiamiYRs/status/2137775189882478712",
-        "https://www.cbsnews.com/miami/live-updates/cuba-military-strike-updates-south-florida-reactions/"
+        "https://x.com/MinaGawargious/status/2138061702587388162",
+        "https://x.com/thewakeninq/status/2138148076397224062"
       ],
       "seen_on": "x"
     }
