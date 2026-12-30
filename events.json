@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T08:08:48-05:00",
+  "updated_at": "2026-12-30T13:09:30-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -174,19 +174,19 @@
     },
     {
       "id": "orchestra-miami-nye-2026-12-31",
-      "title": "Orchestra Miami NYE Celebration (free, Collins Park)",
+      "title": "Orchestra Miami NYE Celebration (free, 21st Street Beach)",
       "date": "2026-12-31",
       "start": "20:00",
       "end": "00:00",
       "end_verified": true,
       "category": "Special event",
       "area": "Miami Beach",
-      "venue": "Collins Park Beach",
+      "venue": "21st Street Beach",
       "address": "2100 Collins Ave, Miami Beach, FL 33139",
       "priority": "Medium",
       "window": "12:00–2:00 AM",
       "window_type": "estimate from official end time",
-      "note": "Free; hours from listing page. NYE traffic around South Beach.",
+      "note": "Free; on the sand east of Collins between 21st and 22nd St. NYE traffic around South Beach.",
       "source": "https://www.miamiandbeaches.com/event/orchestra-miamis-2026-nye-celebration/44243",
       "window_start": "00:00",
       "window_end": "02:00"
@@ -598,6 +598,25 @@
       "source": "https://www.livenation.com/event/vvG1VZ_3X-L68L/tim-allen",
       "window_start": "23:30",
       "window_end": "01:30"
+    },
+    {
+      "id": "club-space-jeff-mills-2027-01-08",
+      "title": "Club Space Terrace — Jeff Mills + Marcel Dettmann + Danny Daze",
+      "date": "2027-01-08",
+      "start": "23:00",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Downtown",
+      "venue": "Club Space",
+      "address": "34 NE 11th St, Miami, FL 33132",
+      "priority": "Medium",
+      "window": "7:00–11:00 AM",
+      "window_start": "07:00",
+      "window_end": "11:00",
+      "window_type": "estimate: peak exit for a 24-hour venue",
+      "note": "Club Space 'closes when it closes'; crowds leave sunrise to late morning. Window is an estimate.",
+      "source": "https://www.miamiandbeaches.com/event/jeff-mills-marcel-dettmann-danny-daze/44266"
     },
     {
       "id": "heat-pelicans-2027-01-10",
