@@ -1,30 +1,19 @@
 {
-  "generated_at": "2026-12-30T06:37:30-05:00",
+  "generated_at": "2026-12-31T06:35:30-05:00",
   "generated_by": "Mac social-leads task",
   "sources_checked": {
-    "x": 11,
+    "x": 14,
     "reddit": 5,
     "party_sites": 4
   },
   "problems": [
     "Reddit WebSearch site:reddit.com queries returned no current Reddit threads (only old mirrors and news pages)",
-    "X: no reports of when a specific event let out. The rideshare search returned 1 unrelated post; the traffic search returned 3 posts with no readable text (not opened)",
+    "X: no reports of when a specific event let out. The rideshare search showed no posts (empty or not loaded; not retried)",
     "X: only the first posts of each search were read, not the full results",
     "posh.vip explore page showed no Miami events; dice.fm, ra.co and shotgun.live first page only. The biggest nights shown there are already in events.json",
-    "Not leads (no crowd size given), for the club-night check: dice.fm lists Jeff Mills + Marcel Dettmann + Danny Daze (Jan 8) and Meduza + Tini Gessler (Jan 9) at Club Space, not in events.json; ra.co and dice.fm list The Pickle NYE 24-hour party (Dec 31, 94th Aero Squadron) and Galantis NYE at the Sagamore"
+    "Not a lead (road closure, for tonight's Ocean Drive listing): @MiamiBeachNews posted Dec 29 that Ocean Drive is car free between 5 Street and 14 Place through Jan 18 at 10 PM (seen under https://x.com/MiamiBeachNews/status/2138372309383594393). Confirm on miamibeachfl.gov before using",
+    "Little Havana / Versailles (yesterday's lead): first posts of two searches gave no street gathering announced for Dec 31, so not repeated as a lead",
+    "Not leads (no crowd size given): NYE parties The Pickle 24-hour (94th Aero Squadron), Galantis at the Sagamore, Steve Lawler at Aire, DEVAULT at M2, Chus & Ceballos at Kimpton EPIC"
   ],
-  "leads": [
-    {
-      "kind": "upcoming",
-      "title": "Little Havana celebrations could continue (Versailles / Calle Ocho)",
-      "date": "2026-12-30",
-      "venue": "Versailles Restaurant, SW 8th St, Little Havana",
-      "what": "A post at 6:56 PM on Dec 29 says police were already positioned outside Versailles expecting more people that night. Posts overnight share celebration videos there, but do not say when they were filmed. Nothing found gives a crowd size or road closure for Dec 29, or confirms a gathering for Dec 30, so check current status before listing.",
-      "urls": [
-        "https://x.com/MinaGawargious/status/2138061702587388162",
-        "https://x.com/thewakeninq/status/2138148076397224062"
-      ],
-      "seen_on": "x"
-    }
-  ]
+  "leads": []
 }
