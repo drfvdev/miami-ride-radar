@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T13:09:19-05:00",
+  "updated_at": "2026-12-31T18:08:13-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -116,6 +116,25 @@
       "window_end": "02:00"
     },
     {
+      "id": "popcaan-amerant-nye-2026",
+      "title": "Popcaan (New Year's Eve)",
+      "date": "2026-12-31",
+      "start": "22:00",
+      "end": "",
+      "end_verified": false,
+      "category": "Concert",
+      "area": "Sunrise",
+      "venue": "Amerant Bank Arena",
+      "address": "1 Panther Pkwy, Sunrise, FL 33323",
+      "priority": "Medium",
+      "window": "1:30–3:30 AM",
+      "window_type": "estimate: crowd exit after expected end",
+      "note": "NYE arena concert; 10 PM start from the arena's official ticket link (rateyourseats and americanarenas agree); no end published.",
+      "source": "https://www.amerantbankarena.com/events",
+      "window_start": "01:30",
+      "window_end": "03:30"
+    },
+    {
       "id": "club-space-nye-2026-12-31",
       "title": "Club Space NYE — Dennis Cruz, DJ Harvey, The Martinez Brothers",
       "date": "2026-12-31",
@@ -167,7 +186,7 @@
       "priority": "High",
       "window": "1:00-3:00 AM",
       "window_type": "rough planning estimate",
-      "note": "NYE 5-hour set; listings disagree on start (9 vs 10 PM), no end published.",
+      "note": "NYE 5-hour Dom Dolla set; listings disagree on start (9 vs 10 PM); RA shows 6 AM end (single source). Lyft bonus zone 3:45-6:45 AM confirms the late exit.",
       "source": "https://www.miamiandbeaches.com/event/dom-dolla-miami-nye/43836"
     },
     {
@@ -224,23 +243,6 @@
       "window_type": "estimate: crowd exit after midnight fireworks",
       "note": "Free beachfront fireworks launch 11:59 PM per the city's description (listing shows 11:00–11:30 PM). Ocean Drive packed and closed to traffic; expect heavy South Beach congestion.",
       "source": "https://events.miamibeachfl.gov/event/new-years-eve-fireworks-on-ocean-drive"
-    },
-    {
-      "id": "popcaan-amerant-nye-2026",
-      "title": "Popcaan (New Year's Eve)",
-      "date": "2026-12-31",
-      "start": "",
-      "end": "",
-      "end_verified": false,
-      "category": "Concert",
-      "area": "Sunrise",
-      "venue": "Amerant Bank Arena",
-      "address": "1 Panther Pkwy, Sunrise, FL 33323",
-      "priority": "Medium",
-      "window": "1:00-3:00 AM",
-      "window_type": "rough planning estimate",
-      "note": "NYE arena concert; start time not published on venue page (ticket slug suggests 10 PM, unverified).",
-      "source": "https://www.amerantbankarena.com/events"
     },
     {
       "id": "club-space-claptone-2027-01-01",
