@@ -1,14 +1,4 @@
 {
   "about": "Leads from the 15-minute quick check that need an AI research run to confirm.",
-  "leads": [
-    {
-      "kind": "bonus-zone",
-      "title": "Lyft bonus zone at Club Space, 11:30 PM–2:30 AM",
-      "date": "2026-12-30",
-      "venue": "Club Space",
-      "what": "Lyft pays a bonus there 11:30 PM–2:30 AM, but no listed event lets out then. Find the event, add it, and set its bonus_zone to 23:30-02:30.",
-      "urls": [],
-      "first_seen": "2026-12-30T15:01-05:00"
-    }
-  ]
+  "leads": []
 }
