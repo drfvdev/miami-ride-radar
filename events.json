@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T08:09:35-05:00",
+  "updated_at": "2026-12-31T13:09:19-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -581,6 +581,26 @@
       "window_end": "22:45"
     },
     {
+      "id": "pcma-convening-leaders-2027",
+      "title": "PCMA Convening Leaders",
+      "date": "2027-01-10",
+      "date_end": "2027-01-13",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Convention",
+      "area": "Miami Beach",
+      "venue": "Miami Beach Convention Center",
+      "address": "1901 Convention Center Dr, Miami Beach, FL 33139",
+      "priority": "Medium",
+      "window": "4:30 PM-6:30 PM",
+      "window_start": "16:30",
+      "window_end": "18:30",
+      "window_type": "estimate: rough planning",
+      "note": "Business-events convention Jan 10-13; attendance and daily hours not published, window is a guess for end of sessions.",
+      "source": "https://www.miamibeachconvention.com/events/pcma-convening-leaders"
+    },
+    {
       "id": "heat-nets-2027-01-12",
       "title": "Brooklyn Nets vs Miami HEAT",
       "date": "2027-01-12",
@@ -659,8 +679,9 @@
     },
     {
       "id": "monster-jam-loandepot-2027-01-30",
-      "title": "Monster Jam (Saturday)",
+      "title": "Monster Jam",
       "date": "2027-01-30",
+      "date_end": "2027-01-31",
       "start": "17:00",
       "end": "",
       "end_verified": false,
@@ -668,13 +689,13 @@
       "area": "Little Havana",
       "venue": "loanDepot park",
       "address": "501 Marlins Way, Miami, FL 33125",
-      "priority": "High",
+      "priority": "Medium",
       "window": "11:30 PM–2:00 AM",
-      "window_type": "estimate: crowd exit after expected end",
-      "note": "Stadium event; pit party 12:30-3:30 PM, show 5 PM.",
-      "source": "https://www.mlb.com/marlins/ballpark/events/monster-jam",
       "window_start": "23:30",
-      "window_end": "02:00"
+      "window_end": "02:00",
+      "window_type": "estimate: crowd exit after expected end",
+      "note": "Sat 5 PM, Sun 3 PM (window is for Saturday; Sunday ends ~5:30-7 PM). Pit party Sat 12:30-3:30 PM.",
+      "source": "https://www.mlb.com/marlins/ballpark/events/monster-jam"
     },
     {
       "id": "monster-jam-loandepot-2027-01-31",
@@ -771,7 +792,7 @@
     },
     {
       "id": "feid-kaseya-2027-02-11",
-      "title": "Feid — The Green Star Tour",
+      "title": "Feid - The Green Star Tour",
       "date": "2027-02-11",
       "start": "20:00",
       "end": "",
@@ -783,8 +804,8 @@
       "priority": "High",
       "window": "11:30 PM–1:30 AM",
       "window_type": "estimate: crowd exit after expected end",
-      "note": "Arena show (~19,000), doors 7 PM. Expect heavy Biscayne Blvd/I-395 exit traffic.",
-      "source": "https://www.miamiandbeaches.com/event/feid-the-green-star-tour-2027/43915",
+      "note": "Latin arena sellout crowd; heavy Biscayne Blvd traffic after show.",
+      "source": "https://www.kaseyacenter.com/events",
       "window_start": "23:30",
       "window_end": "01:30"
     },
