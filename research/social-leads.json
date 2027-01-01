@@ -1,19 +1,41 @@
 {
-  "generated_at": "2026-12-31T06:35:30-05:00",
+  "generated_at": "2027-01-01T06:39:30-05:00",
   "generated_by": "Mac social-leads task",
   "sources_checked": {
-    "x": 14,
+    "x": 10,
     "reddit": 5,
     "party_sites": 4
   },
   "problems": [
-    "Reddit WebSearch site:reddit.com queries returned no current Reddit threads (only old mirrors and news pages)",
-    "X: no reports of when a specific event let out. The rideshare search showed no posts (empty or not loaded; not retried)",
-    "X: only the first posts of each search were read, not the full results",
+    "Reddit: all 5 WebSearch site:reddit.com queries returned no Reddit threads, only news and event-calendar pages",
+    "X: about the first 15-20 posts of each search were read (4 or fewer for the traffic and rideshare searches, which had no relevant posts). No posts said when a specific event let out",
     "posh.vip explore page showed no Miami events; dice.fm, ra.co and shotgun.live first page only. The biggest nights shown there are already in events.json",
-    "Not a lead (road closure, for tonight's Ocean Drive listing): @MiamiBeachNews posted Dec 29 that Ocean Drive is car free between 5 Street and 14 Place through Jan 18 at 10 PM (seen under https://x.com/MiamiBeachNews/status/2138372309383594393). Confirm on miamibeachfl.gov before using",
-    "Little Havana / Versailles (yesterday's lead): first posts of two searches gave no street gathering announced for Dec 31, so not repeated as a lead",
-    "Not leads (no crowd size given): NYE parties The Pickle 24-hour (94th Aero Squadron), Galantis at the Sagamore, Steve Lawler at Aire, DEVAULT at M2, Chus & Ceballos at Kimpton EPIC"
+    "Not a lead (crowd size unknown): free outdoor orchestra concert at Lummus Park tonight, Jan 1, 6 PM (https://x.com/hidefcosmos/status/2138764661600194814). A web search summary of City of Miami Beach holiday listings gave 6 to 7:30 PM at 12th Street and Ocean Drive; city page not opened"
   ],
-  "leads": []
+  "leads": [
+    {
+      "kind": "upcoming",
+      "title": "One Florida Freedom Block Party (Byron Donalds inauguration)",
+      "date": "2027-01-02",
+      "venue": "Freedom Tower, 600 Biscayne Blvd, Miami",
+      "what": "Post shares a flyer for an inauguration block party on Saturday, January 2 with doors at 12:30 PM and free food, registration at oneflorida.com/freedom; no crowd size given.",
+      "urls": [
+        "https://x.com/BryanLeibFL/status/2138253630167974372",
+        "https://oneflorida.com/freedom",
+        "https://www.wptv.com/news/local-news/byron-donalds-inauguration-schedule-of-events-across-florida"
+      ],
+      "seen_on": "x"
+    },
+    {
+      "kind": "upcoming",
+      "title": "Annual Bills Mafia Miami Takeover (Bills fans in town for Bills vs Dolphins)",
+      "date": "",
+      "venue": "",
+      "what": "A Bills fan posts that they are driving south for the annual Bills Mafia Miami Takeover and shares video from past years; the post gives no date, venue or crowd size for this year (the Bills vs Dolphins game on January 3 is already in events.json).",
+      "urls": [
+        "https://x.com/deejbobbydee/status/2138712043502837944"
+      ],
+      "seen_on": "x"
+    }
+  ]
 }
