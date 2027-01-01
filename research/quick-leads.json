@@ -1,14 +1,4 @@
 {
   "about": "Leads from the 15-minute quick check that need an AI research run to confirm.",
-  "leads": [
-    {
-      "kind": "bonus-zone",
-      "title": "Lyft bonus zone at Factory Town, 3:45–6:45 AM",
-      "date": "2026-12-31",
-      "venue": "Factory Town",
-      "what": "Lyft pays a bonus there 3:45–6:45 AM, but no listed event lets out then. Find the event, add it, and set its bonus_zone to 03:45-06:45.",
-      "urls": [],
-      "first_seen": "2026-12-31T17:00-05:00"
-    }
-  ]
+  "leads": []
 }
