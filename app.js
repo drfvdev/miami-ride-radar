@@ -73,6 +73,8 @@ function parseWindow(e){
   if(end <= start) end += 1440;
   return {start:miamiTime(e.date,start), end:miamiTime(e.date,end)};
 }
+// A club night or party with no confirmed end: no pickup hours to show
+const noEnd = e => !e._win && /not confirmed/i.test(e.window||"");
 function windowText(e){
   const w = e._win;
   if(!w) return {time:e.window||"Not available", day:"", text:true};
@@ -93,7 +95,7 @@ function status(e){
   if(w.start-now < 18*HOUR) return {key:"soon", label:"Pickups start in "+duration(w.start-now)};
   return null;
 }
-const windowLabel = e => e._live?.finalAt ? "Pickup window · from the live final" : /rough/i.test(e.window_type||"") ? "Pickup window · rough estimate" : "Pickup window · estimate";
+const windowLabel = e => noEnd(e) ? "Pickup hours unknown · check with the venue" : e._live?.finalAt ? "Pickup window · from the live final" : /rough/i.test(e.window_type||"") ? "Pickup window · rough estimate" : "Pickup window · estimate";
 const statusLine = e => {const s = status(e);return s ? '<p class="status s-'+s.key+'">'+(s.key==="open"?'<i class="dot" aria-hidden="true"></i>':"")+'<span data-st="'+esc(e.id)+'">'+esc(s.label)+'</span></p>' : ""};
 
 // ---------- Event helpers ----------
@@ -103,7 +105,8 @@ const active = (e,d) => e.date <= d && (e.date_end||e.date) >= d;
 // Still relevant: on today's calendar or later, or last night's event whose pickup window hasn't closed
 // An event stays listed through the whole earnings day (until 4 AM) in which its pickup window ends,
 // crossed out once the window passes, so its address is always one tap away.
-const lastDay = e => e._win ? drivingDay(e._win.end) : (e.date_end||e.date);
+// (a club night with no confirmed end stays until noon the next day)
+const lastDay = e => e._win ? drivingDay(e._win.end) : noEnd(e) && now < miamiTime(e.date,36*60) ? nextDate(e.date,1) : (e.date_end||e.date);
 const current = e => (e.date_end||e.date) >= today || lastDay(e) >= today;
 const onToday = e => active(e,today) || (e.date < today && lastDay(e) >= today);
 const isHigh = e => e.priority === "High";
@@ -157,7 +160,7 @@ function row(e,showDate=true){
  return '<button type="button" class="row'+(showDate?"":" no-date")+'" data-event="'+esc(e.id)+'">'
   +(showDate?'<span class="row-date"><b>'+esc(weekday(d))+'</b><span>'+Number(d.slice(8))+'</span></span>':"")
   +'<span><span class="row-title">'+esc(e.title)+'</span><span class="row-sub">'+(isHigh(e)?'<span class="hi">High</span> · ':"")+esc(e.venue)+'</span></span>'
-  +'<span class="row-time">'+(w.text?'<small>Daytime</small>':'<b>'+esc(w.time)+'</b>'+(w.day?'<small>'+esc(w.day)+'</small>':""))+'</span></button>';
+  +'<span class="row-time">'+(noEnd(e)?'<small>End not confirmed</small>':w.text?'<small>Daytime</small>':'<b>'+esc(w.time)+'</b>'+(w.day?'<small>'+esc(w.day)+'</small>':""))+'</span></button>';
 }
 const list = (items,showDate=true) => '<div class="list">'+items.map(e=>row(e,showDate)).join("")+'</div>';
 const groupHead = (title,meta="") => '<div class="group-h"><h2>'+esc(title)+'</h2><span>'+esc(meta)+'</span></div>';
@@ -377,7 +380,7 @@ function downloadCalendar(e){
 async function shareEvent(e){
  const url = location.href.split("#")[0]+"#event="+encodeURIComponent(e.id);
  const w = windowText(e);
- const text = e.title+", "+mediumDate(e.date)+" at "+e.venue+". Pickup window: "+w.time+(w.day?" "+w.day:"")+".";
+ const text = e.title+", "+mediumDate(e.date)+" at "+e.venue+(noEnd(e)?". End time not confirmed.":". Pickup window: "+w.time+(w.day?" "+w.day:"")+".");
  try{
   if(navigator.share){await navigator.share({title:e.title,text,url});return}
   await navigator.clipboard.writeText(text+"\n"+url);
@@ -578,7 +581,7 @@ function radarMessage(sets){
  if(radarRange==="tomorrow"){
   if(!list.length) return "Nothing major tomorrow. "+sets.week.length+" events in the next 7 days.";
   const top = list.find(isHigh)||list[0], w = windowText(top);
-  return plural(list.length,"event")+" tomorrow"+(highs?", "+highs+" high-opportunity":"")+". Biggest: "+top.title+" at "+top.venue+", pickups "+w.time+".";
+  return plural(list.length,"event")+" tomorrow"+(highs?", "+highs+" high-opportunity":"")+". Biggest: "+top.title+" at "+top.venue+(noEnd(top)?", end time not confirmed.":", pickups "+w.time+".");
  }
  if(!list.length) return "No major events in the next 7 days yet. The radar re-scans every morning.";
  const perDay = {};list.forEach(e=>{perDay[e.date]=(perDay[e.date]||0)+1});

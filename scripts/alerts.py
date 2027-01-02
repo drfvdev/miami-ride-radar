@@ -67,6 +67,10 @@ def when_text(e):
     return " · ".join(parts)
 
 
+def no_end(e):
+    return "not confirmed" in e.get("window", "").lower()
+
+
 def estimate_label(e):
     return "unverified" if "unverified" in e.get("window_type", "").lower() else "estimate"
 
@@ -86,7 +90,7 @@ def links(e):
 
 def text_card(e, show_date=False):
     head = f"{nice_date(e['date'])} · " if show_date else ""
-    return (f"{head}PICKUP {e['window']} ({estimate_label(e)})\n"
+    return (f"{head}{e['window'].upper() if no_end(e) else f'PICKUP {e["window"]} ({estimate_label(e)})'}\n"
             f"{e['title']} — {e['venue']}\n"
             f"{when_text(e)}\n"
             f"Waze: {links(e)[0]}\nMaps: {links(e)[1]}")
@@ -121,7 +125,7 @@ def html_card(e, show_date=False):
 <div style="border:1px solid #e5e7eb;border-left:4px solid {'#f59e0b' if high else '#9ca3af'};border-radius:8px;padding:12px 14px;margin:0 0 12px">
   {date_line}
   <div style="font-size:22px;font-weight:800;color:#111827;line-height:1.2">{escape(e['window'])}{tag}</div>
-  <div style="font-size:12px;color:#6b7280;margin-bottom:8px">pickup window · {estimate_label(e)}</div>
+  <div style="font-size:12px;color:#6b7280;margin-bottom:8px">{'pickup hours unknown' if no_end(e) else f'pickup window · {estimate_label(e)}'}</div>
   <div style="font-size:16px;font-weight:700;color:#111827">{escape(e['title'])}</div>
   <div style="font-size:14px;color:#374151">{escape(e['venue'])} · {escape(e['area'])}</div>
   <div style="font-size:14px;color:#374151">{escape(when_text(e))}</div>
@@ -195,7 +199,7 @@ def day_before_email(events, today):
     items.sort(key=lambda e: (e.get("window_start") or e.get("start") or "99:99"))
     if len(items) == 1:
         e = items[0]
-        subject = f"Tomorrow: {short_title(e)} · pickup {e['window']}"
+        subject = f"Tomorrow: {short_title(e)} · {'end time not confirmed' if no_end(e) else 'pickup ' + e['window']}"
     else:
         subject = f"Tomorrow {nice_date(t)}: {plural(len(items), 'event')} · " + ", ".join(short_title(e) for e in items[:3])
     text = "\n\n".join(text_card(e) for e in items) + TEXT_FOOTER

@@ -170,7 +170,7 @@ class BacktestGtaWeek(unittest.TestCase):
         out, _, _ = up.merge(feed(), {"events": props}, day, datetime(2026, 11, 16, 8, tzinfo=up.TZ))
         got = {e["id"]: (e.get("window_start"), e.get("window_end")) for e in out["events"]}
         self.assertEqual(got["gta-clevelander"], ("19:00", "21:00"))
-        self.assertEqual(got["gta-nine1nine"], ("02:30", "04:30"))
+        self.assertEqual(got["gta-nine1nine"], (None, None))  # party, closing time not confirmed: no made-up hours
         self.assertEqual(got["heat-bucks"], ("20:45", "23:45"))
         self.assertEqual(next(e for e in out["events"] if e["id"] == "gta-fest")["window"], "11:00 PM–1:00 AM")
 
@@ -195,12 +195,28 @@ class NightlifeWindows(unittest.TestCase):
                start="23:00", end="05:00", end_verified=True)
         self.assertEqual(up.pickup_window(e)[:3], ("05:00", "06:00", "5:00–6:00 AM"))
 
-    def test_24_hour_club_keeps_estimate(self):
+    def test_club_without_confirmed_end_shows_no_hours(self):
         p = prop("e11-sat", "2026-12-19", title="E11EVEN — Saturday night", category="Nightlife",
                  venue="E11EVEN Miami", start="", window="3:00–6:00 AM", window_start="03:00",
                  window_end="06:00", window_type="estimate: peak exit for a 24-hour venue")
         out, _, _ = up.merge(feed(), {"events": [p]}, date(2026, 12, 19), NOW)
-        self.assertEqual((out["events"][0]["window_start"], out["events"][0]["window_end"]), ("03:00", "06:00"))
+        e = out["events"][0]
+        self.assertEqual(e["window"], "End time not confirmed")
+        self.assertNotIn("window_start", e)
+        self.assertNotIn("PICKUP", alerts.text_card(e))
+
+    def test_party_without_confirmed_end_shows_no_hours(self):
+        e = up.apply_window(ev("p", "2026-12-19", category="Special event", title="Launch Party"))
+        self.assertEqual(e["window"], "End time not confirmed")
+
+    def test_driver_report_sets_window_and_survives_research(self):
+        old = ev("ft", "2026-12-19", category="Nightlife", start="", driver_report={"end": "04:00"})
+        p = prop("ft", "2026-12-19", category="Nightlife", start="", window="2:00-4:00 AM")
+        out, _, _ = up.merge(feed(old), {"events": [p]}, date(2026, 12, 19), NOW)
+        self.assertEqual(out["events"][0]["window"], "4:00–5:00 AM")
+        p.update(end="05:00", end_verified=True)  # an official closing time still wins
+        out, _, _ = up.merge(feed(old), {"events": [p]}, date(2026, 12, 19), NOW)
+        self.assertEqual(out["events"][0]["window"], "5:00–6:00 AM")
 
 
 class KeepThroughWindowEarningsDay(unittest.TestCase):

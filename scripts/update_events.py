@@ -27,6 +27,8 @@ Rules
 - Pickup windows for concerts, sports and closing-time events are computed here
   (pickup_window) from the official end or an estimated end, so they cover the crowd
   actually leaving instead of the scheduled finish.
+- Club nights and parties without a confirmed closing time never show hours: their window
+  reads "End time not confirmed" (unknown_end), whatever window was proposed.
 """
 import argparse
 import json
@@ -77,7 +79,8 @@ def window_end_day(e):
     day = last_day(e)
     ws, we = e.get("window_start"), e.get("window_end")
     if not (ws and we):
-        return day
+        # a club night with no known end runs into the next morning
+        return (date.fromisoformat(day) + timedelta(days=1)).isoformat() if unknown_end(e) else day
     start = e.get("start") or ""
     next_morning = we <= ws or (start and ws < start) or (not start and ws < "05:00")
     end = datetime.combine(date.fromisoformat(day) + timedelta(days=1 if next_morning else 0),
@@ -118,6 +121,28 @@ def clock_text(a, b):
         return f"{(t // 60) % 12 or 12}:{t % 60:02d}", "AM" if t < 720 else "PM"
     (ta, pa), (tb, pb) = part(a), part(b)
     return f"{ta}–{tb} {pb}" if pa == pb else f"{ta} {pa}–{tb} {pb}"
+
+
+NO_END = "End time not confirmed"
+NO_END_TYPE = "unverified: no confirmed end time"
+
+
+def unknown_end(e):
+    """A club night or party with no confirmed closing time: its pickup hours can't be estimated.
+
+    A guessed 2-4 AM window once sent the driver out two hours before a 4 AM close (Factory Town,
+    Jan 1, 2027), so these listings show NO_END instead of hours.
+    """
+    if e.get("end_verified") and e.get("end"):
+        return False
+    cat = e.get("category", "").lower()
+    return cat == "nightlife" or (cat == "special event" and bool(re.search(r"\bparty\b", e.get("title", "").lower())))
+
+
+def reported_end(e):
+    """Closing time the driver saw in person, kept as driver_report {"end": "HH:MM", "source": "..."}."""
+    r = e.get("driver_report")
+    return r["end"] if isinstance(r, dict) and TIME_RE.match(str(r.get("end", ""))) else None
 
 
 def pickup_window(e):
@@ -176,6 +201,18 @@ def apply_window(e):
         e["window_start"], e["window_end"] = bz["start"], bz["end"]
         e["window"] = clock_text(a, b)
         e["window_type"] = "estimate from an official rideshare bonus zone"
+        return e
+    if unknown_end(e):
+        end = reported_end(e)
+        if end:
+            a = mins(end)
+            e["window_start"], e["window_end"] = end, hhmm_of(a + 60)
+            e["window"] = clock_text(a, a + 60)
+            e["window_type"] = "estimate from a closing time the driver saw"
+        else:
+            e.pop("window_start", None)
+            e.pop("window_end", None)
+            e["window"], e["window_type"] = NO_END, NO_END_TYPE
         return e
     w = pickup_window(e)
     if w:
@@ -319,6 +356,9 @@ def merge(feed, proposals, today, now):
                 e["end_date"] = old["end_date"]
         if not rescheduled and old.get("bonus_zone") and not e.get("bonus_zone"):
             e["bonus_zone"] = old["bonus_zone"]  # a reported Lyft/Uber bonus zone beats any estimate
+            apply_window(e)
+        if not rescheduled and old.get("driver_report"):
+            e["driver_report"] = old["driver_report"]
             apply_window(e)
         if rescheduled:
             notices.append({"type": "rescheduled", "id": e["id"], "title": e["title"],

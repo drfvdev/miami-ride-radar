@@ -78,9 +78,8 @@ its `errors`.
     Title is the named night, or the venue when there is none ("LIV — Saturday night").
   - Put the confirmed closing time in `end` with `end_verified: true`; the script sets the window from
     closing time to 1 hour after.
-  - 24-hour or "closes when it closes" venues (E11EVEN, Club Space): leave `end` empty and give an
-    estimated window yourself with `window_start`/`window_end` (E11EVEN about 3–6 AM; Club Space about
-    7–11 AM) and `window_type: "estimate: peak exit for a 24-hour venue"`.
+  - 24-hour or "closes when it closes" venues (E11EVEN, Club Space): leave `end` empty. The
+    site then shows "End time not confirmed"; never make up hours for them.
   - Always fill `start` (the door or listed start time) when the venue or ticket page gives one. Without
     a start, the site reads only windows before 5 AM as the next morning, so a no-start window starting
     at 5 AM or later would land on the wrong day: give a start, or skip the listing.
@@ -202,6 +201,9 @@ cancelled. The script keeps existing listings it doesn't hear about.
 - sports: from the expected final whistle (by sport) to 1.5 h after
 - concerts and shows: from the official end, or for evening shows at least 11:30 PM, to 2 h after (2.5 h at stadiums)
 - clubs and festivals: from the official closing time to 1 h after
+- club nights and parties with no confirmed closing time: no hours at all, the script writes "End time not
+  confirmed" and ignores any window you propose. A `driver_report` (a closing time the driver saw in
+  person) is kept by the script and sets the window until an official end is found
 - conventions and anything else keep your window
 
 So give accurate `start`, `category`, `venue` and `title`, and an official `end` whenever one is published.

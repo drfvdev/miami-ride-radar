@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T18:08:07-05:00",
+  "updated_at": "2027-01-02T04:27:09-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -34,11 +34,9 @@
       "venue": "Club Space",
       "address": "34 NE 11th St, Miami, FL 33132",
       "priority": "High",
-      "window": "7:00–11:00 AM",
-      "window_start": "07:00",
-      "window_end": "11:00",
-      "window_type": "estimate: peak exit for a 24-hour venue",
-      "note": "Club Space opens 11 PM and 'closes when it closes' (clubspace.com); crowds leave from sunrise to late morning. Window is an estimate.",
+      "window": "End time not confirmed",
+      "window_type": "unverified: no confirmed end time",
+      "note": "Club Space opens 11 PM and 'closes when it closes' (clubspace.com); crowds leave from sunrise to late morning.",
       "source": "https://www.clubspace.com/events"
     },
     {
@@ -53,10 +51,8 @@
       "venue": "LIV",
       "address": "4441 Collins Ave, Miami Beach, FL 33140",
       "priority": "Medium",
-      "window": "5:00–6:00 AM",
-      "window_start": "05:00",
-      "window_end": "06:00",
-      "window_type": "estimate: LIV usual 5 AM close, not confirmed for this night",
+      "window": "End time not confirmed",
+      "window_type": "unverified: no confirmed end time",
       "note": "LIV at Fontainebleau, 11:30 PM start per miamiandbeaches.com listing; Collins Ave pickups.",
       "source": "https://www.miamiandbeaches.com/event/adriatique/43668"
     },
@@ -72,11 +68,9 @@
       "venue": "E11EVEN Miami",
       "address": "29 NE 11th St, Miami, FL 33132",
       "priority": "Medium",
-      "window": "3:00–6:00 AM",
-      "window_start": "03:00",
-      "window_end": "06:00",
-      "window_type": "estimate: peak exit for a 24-hour venue",
-      "note": "E11EVEN open 24/7 (11miami.com); NYE with T.I.; exit peak is an estimate.",
+      "window": "End time not confirmed",
+      "window_type": "unverified: no confirmed end time",
+      "note": "E11EVEN open 24/7 (11miami.com); NYE with T.I.",
       "source": "https://www.11miami.com"
     },
     {
@@ -91,11 +85,9 @@
       "venue": "Club Space",
       "address": "34 NE 11th St, Miami, FL 33132",
       "priority": "Medium",
-      "window": "7:00–11:00 AM",
-      "window_start": "07:00",
-      "window_end": "11:00",
-      "window_type": "estimate: peak exit for a 24-hour venue",
-      "note": "Club Space opens 11 PM and 'closes when it closes' (clubspace.com); crowds leave from sunrise to late morning. Window is an estimate.",
+      "window": "End time not confirmed",
+      "window_type": "unverified: no confirmed end time",
+      "note": "Club Space opens 11 PM and 'closes when it closes' (clubspace.com); crowds leave from sunrise to late morning.",
       "source": "https://www.clubspace.com/events"
     },
     {
@@ -129,11 +121,9 @@
       "venue": "E11EVEN Miami",
       "address": "29 NE 11th St, Miami, FL 33132",
       "priority": "Medium",
-      "window": "3:00–6:00 AM",
-      "window_start": "03:00",
-      "window_end": "06:00",
-      "window_type": "estimate: peak exit for a 24-hour venue",
-      "note": "E11EVEN open 24/7 (11miami.com); Afrojack; exit peak is an estimate.",
+      "window": "End time not confirmed",
+      "window_type": "unverified: no confirmed end time",
+      "note": "E11EVEN open 24/7 (11miami.com); Afrojack.",
       "source": "https://www.11miami.com"
     },
     {
@@ -148,10 +138,16 @@
       "venue": "Factory Town",
       "address": "4800 NW 37th Ave, Miami, FL 33142",
       "priority": "Medium",
-      "window": "2:00-4:00 AM",
-      "window_type": "rough planning estimate",
+      "window": "4:00–5:00 AM",
+      "window_type": "estimate from a closing time the driver saw",
       "note": "Start about 10 PM per one listing; sources conflict.",
-      "source": "https://www.miamiandbeaches.com/event/tape-b/44088"
+      "source": "https://www.miamiandbeaches.com/event/tape-b/44088",
+      "driver_report": {
+        "end": "04:00",
+        "source": "driver, in person at Factory Town, night of Jan 1, 2027"
+      },
+      "window_start": "04:00",
+      "window_end": "05:00"
     },
     {
       "id": "panthers-canadiens-jan2",
@@ -222,11 +218,9 @@
       "venue": "Club Space",
       "address": "34 NE 11th St, Miami, FL 33132",
       "priority": "Medium",
-      "window": "7:00–11:00 AM",
-      "window_start": "07:00",
-      "window_end": "11:00",
-      "window_type": "estimate: peak exit for a 24-hour venue",
-      "note": "Club Space opens 11 PM and 'closes when it closes' (clubspace.com); crowds leave from sunrise to late morning. Window is an estimate.",
+      "window": "End time not confirmed",
+      "window_type": "unverified: no confirmed end time",
+      "note": "Club Space opens 11 PM and 'closes when it closes' (clubspace.com); crowds leave from sunrise to late morning.",
       "source": "https://www.clubspace.com/events"
     },
     {
@@ -241,10 +235,8 @@
       "venue": "LIV",
       "address": "4441 Collins Ave, Miami Beach, FL 33140",
       "priority": "Medium",
-      "window": "5:00–6:00 AM",
-      "window_start": "05:00",
-      "window_end": "06:00",
-      "window_type": "estimate: LIV usual 5 AM close, not confirmed for this night",
+      "window": "End time not confirmed",
+      "window_type": "unverified: no confirmed end time",
       "note": "LIV at Fontainebleau; RA lists doors 11:30 PM, Live Nation lists 11 PM; BroadwayWorld also lists the night. Collins Ave pickups.",
       "source": "https://ra.co/events/2589637"
     },
@@ -260,10 +252,16 @@
       "venue": "Factory Town",
       "address": "4800 NW 37th Ave, Miami, FL 33142",
       "priority": "Medium",
-      "window": "2:00-4:00 AM",
-      "window_type": "rough planning estimate",
-      "note": "Techno headliner; start 9-10 PM per listings (unconfirmed).",
-      "source": "https://www.miamiandbeaches.com/event/charlotte-de-witte/44087"
+      "window": "4:00–5:00 AM",
+      "window_type": "estimate from a closing time the driver saw",
+      "note": "Techno headliner; start 9-10 PM per listings (unconfirmed). 4 AM end assumed from the night before at Factory Town.",
+      "source": "https://www.miamiandbeaches.com/event/charlotte-de-witte/44087",
+      "driver_report": {
+        "end": "04:00",
+        "source": "driver, in person at Factory Town, night of Jan 1, 2027"
+      },
+      "window_start": "04:00",
+      "window_end": "05:00"
     },
     {
       "id": "e11even-2027-01-02",
@@ -277,11 +275,9 @@
       "venue": "E11EVEN Miami",
       "address": "29 NE 11th St, Miami, FL 33132",
       "priority": "Medium",
-      "window": "3:00–6:00 AM",
-      "window_start": "03:00",
-      "window_end": "06:00",
-      "window_type": "estimate: peak exit for a 24-hour venue",
-      "note": "E11EVEN open 24/7 (11miami.com); Gordo; exit peak is an estimate.",
+      "window": "End time not confirmed",
+      "window_type": "unverified: no confirmed end time",
+      "note": "E11EVEN open 24/7 (11miami.com); Gordo.",
       "source": "https://www.11miami.com"
     },
     {
@@ -391,11 +387,9 @@
       "venue": "Club Space",
       "address": "34 NE 11th St, Miami, FL 33132",
       "priority": "Medium",
-      "window": "7:00–11:00 AM",
-      "window_start": "07:00",
-      "window_end": "11:00",
-      "window_type": "estimate: peak exit for a 24-hour venue",
-      "note": "Club Space 'closes when it closes'; crowds leave sunrise to late morning. Window is an estimate.",
+      "window": "End time not confirmed",
+      "window_type": "unverified: no confirmed end time",
+      "note": "Club Space 'closes when it closes'; crowds leave sunrise to late morning.",
       "source": "https://www.miamiandbeaches.com/event/jeff-mills-marcel-dettmann-danny-daze/44266"
     },
     {
@@ -410,11 +404,9 @@
       "venue": "Club Space",
       "address": "34 NE 11th St, Miami, FL 33132",
       "priority": "Medium",
-      "window": "7:00–11:00 AM",
-      "window_start": "07:00",
-      "window_end": "11:00",
-      "window_type": "estimate: peak exit for a 24-hour venue",
-      "note": "Club Space opens 11 PM and 'closes when it closes'; crowds leave sunrise to late morning. Window is an estimate.",
+      "window": "End time not confirmed",
+      "window_type": "unverified: no confirmed end time",
+      "note": "Club Space opens 11 PM and 'closes when it closes'; crowds leave sunrise to late morning.",
       "source": "https://www.clubspace.com/events"
     },
     {
