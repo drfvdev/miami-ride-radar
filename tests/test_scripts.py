@@ -399,6 +399,34 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class DiceEndTimes(unittest.TestCase):
+    def run_dice(self, listed, *nights):
+        import quick_check as q
+        data = [{"name": n, "venues": [{"name": v}], "dates": {"event_start_date": a, "event_end_date": b}}
+                for n, v, a, b in nights]
+        html = '<script id="__NEXT_DATA__" type="application/json">' + json.dumps(
+            {"props": {"pageProps": {"events": data}}}) + "</script>"
+        props, fetch = [], q.fetch
+        q.fetch = lambda *a, **k: html
+        try:
+            q.check_dice(listed, date(2027, 1, 2), date(2027, 1, 16), props)
+        finally:
+            q.fetch = fetch
+        return up.merge(feed(*listed), {"events": props}, date(2027, 1, 2), NOW)[0]["events"]
+
+    def test_official_end_replaces_unknown_and_driver_report(self):
+        e = ev("cdw", "2027-01-02", category="Nightlife", venue="Factory Town", start="",
+               driver_report={"end": "04:00"})
+        got = self.run_dice([e], ("CDW", "Factory Town", "2027-01-02T22:00:00-05:00", "2027-01-03T05:00:00-05:00"))[0]
+        self.assertEqual((got["start"], got["end"], got["window"]), ("22:00", "05:00", "5:00–6:00 AM"))
+
+    def test_typo_length_and_unlisted_nights_ignored(self):
+        e = ev("space", "2027-01-15", category="Nightlife", venue="Club Space")
+        got = self.run_dice([e], ("A", "Club Space Miami", "2027-01-15T00:00:00-05:00", "2027-01-16T08:45:00-05:00"),
+                            ("B", "AIRE", "2027-01-02T21:00:00-05:00", "2027-01-03T05:00:00-05:00"))
+        self.assertEqual([(x["id"], x["window"]) for x in got], [("space", "End time not confirmed")])
+
+
 class QuickCheck(unittest.TestCase):
     """The 15-minute no-AI check: parsing official pages into adds, time changes and cancellations."""
 

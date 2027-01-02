@@ -34,6 +34,13 @@ Miami time (America/New_York).
    - `(Haiti OR konpa OR kompa) Miami (concert OR match)`
    Then, if they load in Chrome, read the Miami listings on posh.vip, dice.fm, ra.co/events/us/miami and
    shotgun.live for the next 14 days (big or buzzy parties only). Skip any site that doesn't load.
+   **End times for tonight and tomorrow.** For each event in `events.json` dated today or tomorrow with
+   `end_verified` false (sports excluded), look for a flyer or post giving that night's hours:
+   - X: `"<event or headliner>" Miami (until OR "5AM" OR "set times")`
+   - the venue's or promoter's own Instagram page, then its Facebook page or event, in Chrome. Read only
+     what loads; if the site asks to sign in, skip it and note it under `problems`.
+   Save each find as a lead of kind `end-time`: quote the hours exactly as posted and say in `what`
+   whether the account is the venue's or promoter's own.
 3. **Reddit** (WebSearch, standard; Claude in Chrome is blocked on reddit.com, so never open it there or
    try to get around that block):
    - `site:reddit.com r/Miami this weekend events`
@@ -45,6 +52,7 @@ Miami time (America/New_York).
    - `upcoming`: an event in the next 14 days that could draw a big crowd (about 5,000+), or a brand or
      pop-culture moment with real buzz (game, movie or album launch party, celebrity-hosted party, brand
      takeover, fan fest); or
+   - `end-time`: hours posted for a listed event (see step 2); or
    - `exit-report`: a post from the last 3 days saying when a specific event actually let out, or how
      long traffic or pickups lasted afterward.
    Skip spam, crypto promos, resellers and anything vague. Copy what the post says; never invent.

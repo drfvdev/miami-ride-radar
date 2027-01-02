@@ -9,6 +9,8 @@ Sources (all official, parsed from structured data):
     postponements
   - kaseyacenter.com/events (schema.org Event data)
   - Live Nation venue pages for Kaseya Center and Hard Rock Live (schema.org Event data)
+  - dice.fm/browse/miami: official door and end times for club nights already listed (Factory Town,
+    Club Space, M2); DICE is their ticket seller. It never adds events.
   - amerantbankarena.com/events: no show times there, so new events only become leads
 
 What it does:
@@ -49,6 +51,7 @@ LD_PAGES = [
     ("livenation hard rock live", "https://www.livenation.com/venue/KovZpZA6AEaA/hard-rock-live-events",
      "Hard Rock Live", "Hollywood", "1 Seminole Way, Hollywood, FL 33314", "Medium"),
 ]
+DICE = "https://dice.fm/browse/miami"
 AMERANT = "https://www.amerantbankarena.com/events"
 
 # Listings that are not shows: games (the league feeds cover them), parking, tours, add-ons
@@ -56,8 +59,8 @@ NOT_A_SHOW = re.compile(r"\bvs\.?\b|\bheat\b|panthers|parking|suite|all-access|a
                         r"package|\bvip\b|cooler bag|giveaway|movie night|gift card|membership", re.I)
 
 
-def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en-US",
+def fetch(url, ua=UA):
+    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept-Language": "en-US",
                                                "Accept-Encoding": "gzip", "Accept": "text/html"})
     with urllib.request.urlopen(req, timeout=25) as r:
         body = r.read()
@@ -157,6 +160,45 @@ def check_ld_page(name, url, venue, area, address, priority, events, first, last
     return f"ok: {found} shows in the next {DAYS_AHEAD} days"
 
 
+def dice_events(html):
+    """Events in the page data of a DICE listing page."""
+    m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
+    events = json.loads(m.group(1))["props"]["pageProps"].get("events") if m else None
+    if not events:
+        raise RuntimeError("page had no event data (blocked or changed layout)")
+    return events
+
+
+def check_dice(events, first, last, props):
+    """Fill official end times (and missing start times) of listed club nights from DICE."""
+    found = 0
+    for x in dice_events(fetch(DICE, ua="event-hours-check/1.0")):
+        try:
+            start, end = (datetime.fromisoformat(x["dates"][k]).astimezone(up.TZ)
+                          for k in ("event_start_date", "event_end_date"))
+            venue = re.sub(r"\s+Miami$", "", x["venues"][0]["name"].strip())
+        except (KeyError, IndexError, TypeError, ValueError):
+            continue
+        # last night's party may still be running; a night over 16 hours long is a typo or a multi-day pass, not a closing time
+        if not (first - timedelta(days=1) <= start.date() <= last and timedelta(hours=1) <= end - start <= timedelta(hours=16)):
+            continue
+        old = find_existing(events, venue, start.date().isoformat(), x.get("name", ""))
+        if not old or old.get("category") not in ("Nightlife", "Special event", "Festival"):
+            continue
+        found += 1
+        end_hhmm = end.strftime("%H:%M")
+        # a confirmed end stays, unless it came from DICE and DICE has changed it
+        if old.get("end_verified") and (old["end"] == end_hhmm or "per DICE" not in old.get("note", "")):
+            continue
+        note = re.sub(r"\s*Ends [\d:]+ [AP]M per DICE\.", "", old.get("note") or "").strip()
+        new = dict(old, start=old.get("start") or start.strftime("%H:%M"), end=end_hhmm, end_verified=True,
+                   note=f"{note} Ends {end.strftime('%I:%M %p').lstrip('0')} per DICE.".strip(), confirmed=True)
+        if end.date() != start.date():
+            new["end_date"] = end.date().isoformat()
+        props.append(new)
+    return f"ok: {found} listed club nights matched"
+
+
 def check_amerant(events, first, last, leads):
     html = fetch(AMERANT)
     if 'class="eventItem' not in html:
@@ -247,6 +289,7 @@ def main(argv=None):
                      *[(n, (lambda args=(n, u, v, ar, ad, pr): check_ld_page(*args, events, first, last,
                                                                               props, cancels, leads)))
                        for n, u, v, ar, ad, pr in LD_PAGES],
+                     ("dice.fm", lambda: check_dice(events, first, last, props)),
                      ("amerantbankarena.com", lambda: check_amerant(events, first, last, leads))]:
         try:
             sources[name] = fn()

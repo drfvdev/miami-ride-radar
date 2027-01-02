@@ -78,8 +78,9 @@ its `errors`.
     Title is the named night, or the venue when there is none ("LIV — Saturday night").
   - Put the confirmed closing time in `end` with `end_verified: true`; the script sets the window from
     closing time to 1 hour after.
-  - 24-hour or "closes when it closes" venues (E11EVEN, Club Space): leave `end` empty. The
-    site then shows "End time not confirmed"; never make up hours for them.
+  - DICE (`site:dice.fm <club> <month>`) publishes official end times for Club Space, Factory Town and M2;
+    the quick check also reads them. If no end is published for that night, leave `end` empty: the site
+    shows "End time not confirmed". Never make up hours.
   - Always fill `start` (the door or listed start time) when the venue or ticket page gives one. Without
     a start, the site reads only windows before 5 AM as the next morning, so a no-start window starting
     at 5 AM or later would land on the wrong day: give a start, or skip the listing.
@@ -152,6 +153,18 @@ matters ("GTA VI launch week: Ocean Drive packed").
   pages but could not confirm by itself, such as Amerant Bank Arena events with no start time) and confirm or
   skip each. Re-check every event already in `events.json` dated in the next 14 days. Is it still
   on, with the same date and start time? Has an official end time or curfew been published?
+
+**Hunt for end times.** For every club night, party, concert and festival in the next 3 days without an
+official end, search before you give up:
+- the ticket page: `site:dice.fm`, `site:eventbrite.com`, `site:tixr.com`, `site:shotgun.live "<event>" Miami`
+- the flyer or post: `"<event>" Miami "10PM - 5AM" OR "until 5AM" OR "set times"`, and the same with
+  `site:instagram.com`, `site:facebook.com` and `site:x.com`
+- leads of kind `end-time` in `research/social-leads.json`
+
+Set `end` with `end_verified: true` only when that night's end is given by the ticket seller's event page,
+by the venue's or promoter's own page or official social account, or by two independent listings that
+agree. Say in `note` where it came from ("Ends 5 AM per DICE"). Otherwise leave `end` empty. Don't try to
+get around a site that blocks you. In your summary, list tonight's events that still have no end time.
 
 ## 2. When an event counts as confirmed
 
