@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02T04:30:40-05:00",
+  "updated_at": "2027-01-02T08:08:30-05:00",
   "timezone": "America/New_York",
   "events": [
     {
@@ -274,6 +274,23 @@
       "window_end": "21:30"
     },
     {
+      "id": "liv-2027-01-03",
+      "title": "LIV — Ne-Yo (New Year Sunday)",
+      "date": "2027-01-03",
+      "start": "23:30",
+      "end": "",
+      "end_verified": false,
+      "category": "Nightlife",
+      "area": "Miami Beach",
+      "venue": "LIV",
+      "address": "4441 Collins Ave, Miami Beach, FL 33140",
+      "priority": "Medium",
+      "window": "End time not confirmed",
+      "window_type": "unverified: no confirmed end time",
+      "note": "Ne-Yo live at LIV, Fontainebleau; 11:30 PM per LIV's event page and Live Nation listing. No official close published. Collins Ave pickups.",
+      "source": "https://www.livnightclub.com/miami/event/EVE112156200020270103/new-year-sunday/"
+    },
+    {
       "id": "heat-grizzlies-2027-01-05",
       "title": "Memphis Grizzlies vs Miami HEAT",
       "date": "2027-01-05",
@@ -410,6 +427,25 @@
       "window_end": "00:15"
     },
     {
+      "id": "orange-bowl-pep-rally-parade-2027",
+      "title": "Orange Bowl Pep Rally Parade",
+      "date": "2027-01-13",
+      "start": "17:30",
+      "end": "",
+      "end_verified": false,
+      "category": "Special event",
+      "area": "Miami Beach",
+      "venue": "Lincoln Road / Ocean Drive (5th-14th St)",
+      "address": "Ocean Dr & 5th St, Miami Beach, FL 33139",
+      "priority": "Medium",
+      "window": "11:30 PM–2:00 AM",
+      "window_type": "estimate: crowd exit after expected end",
+      "note": "Orange Bowl week: both team bands march Ocean Drive 5th-14th St, event 5:30-8:30 PM per orangebowl.org. Expect Ocean Drive closures and crowds.",
+      "source": "https://www.orangebowl.org/?p=831",
+      "window_start": "23:30",
+      "window_end": "02:00"
+    },
+    {
       "id": "orange-bowl-cfp-semifinal-2027",
       "title": "CFP Semifinal at the Capital One Orange Bowl",
       "date": "2027-01-14",
@@ -523,6 +559,24 @@
       "source": "https://casino.hardrock.com/hollywood/entertainment",
       "window_start": "23:30",
       "window_end": "01:30"
+    },
+    {
+      "id": "beaux-arts-festival-2027",
+      "title": "Beaux Arts Festival of Art (2 days)",
+      "date": "2027-01-16",
+      "date_end": "2027-01-17",
+      "start": "",
+      "end": "",
+      "end_verified": false,
+      "category": "Festival",
+      "area": "Coral Gables",
+      "venue": "University of Miami campus",
+      "address": "1320 S Dixie Hwy, Coral Gables, FL 33146",
+      "priority": "Medium",
+      "window": "Late afternoon (hours not posted yet)",
+      "window_type": "rough planning estimate",
+      "note": "Organizer says 25,000+ attendees over two days, free, outdoor. Hours not yet published; check beauxartsmiami.org.",
+      "source": "https://beauxartsmiami.org/pages/2027-festival-of-art"
     },
     {
       "id": "seinfeld-hardrocklive-2027-01-22",
@@ -639,7 +693,7 @@
     },
     {
       "id": "pablo-alboran-kaseya-2027-02-06",
-      "title": "Pablo Alborán — Global Tour KM0",
+      "title": "Pablo Alborán",
       "date": "2027-02-06",
       "start": "20:00",
       "end": "",
@@ -651,8 +705,8 @@
       "priority": "Medium",
       "window": "11:30 PM–1:30 AM",
       "window_type": "estimate: crowd exit after expected end",
-      "note": "Arena concert, 8 PM per Kaseya Center page.",
-      "source": "https://www.kaseyacenter.com/events",
+      "note": "Arena concert at Kaseya Center; Biscayne Blvd pickups after the show.",
+      "source": "https://www.kaseyacenter.com/events/",
       "window_start": "23:30",
       "window_end": "01:30"
     },
@@ -677,7 +731,7 @@
     },
     {
       "id": "feid-kaseya-2027-02-11",
-      "title": "Feid - The Green Star Tour",
+      "title": "Feid — Green Star Tour 2027",
       "date": "2027-02-11",
       "start": "20:00",
       "end": "",
@@ -689,8 +743,8 @@
       "priority": "High",
       "window": "11:30 PM–1:30 AM",
       "window_type": "estimate: crowd exit after expected end",
-      "note": "Latin arena sellout crowd; heavy Biscayne Blvd traffic after show.",
-      "source": "https://www.kaseyacenter.com/events",
+      "note": "Arena show (~19,000); Biscayne Blvd and I-395 congestion after the show.",
+      "source": "https://www.kaseyacenter.com/events/",
       "window_start": "23:30",
       "window_end": "01:30"
     },
